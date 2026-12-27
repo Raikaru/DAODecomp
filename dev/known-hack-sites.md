@@ -222,8 +222,6 @@ Helpers the exe expands:
   plain `inline` it stays out of line (501 bytes); with the body written into Reallocate the function is 686 to 690
   bytes. The exe stores the by-value parameter copy (`mov eax,[esp+0x18]; test eax,eax; mov [esp+0x18],eax` at
   +0xE2), which only an inlined call with arguments produces.
-- Pool.cpp `static __forceinline PrintUnmarkedBlocks`: the two `switch` cases of Pool::DebugReport 0x004BA270 sit
-  under the helper's threshold (4).
 - Quaternion.cpp `static __forceinline RotateXYZ` (weight 1): plain `inline` leaves it out of line in all three
   RotateVector instances and RotateVector4.
 

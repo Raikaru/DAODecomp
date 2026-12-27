@@ -586,16 +586,6 @@ bool ECPrivate::Pool::FormatArena()
     return result;
 }
 
-static __forceinline void PrintUnmarkedBlocks(ECPrivate::Pool &pool)
-{
-    for (ECPrivate::Block *block = pool.GetNextBlock(0); block; block = pool.GetNextBlock(block))
-    {
-        unsigned int flags = block->flags;
-        if (flags && !(flags & ECPrivate::Block::Marked))
-            pool.PrintBlock(block, L"BLOCK");
-    }
-}
-
 // FUNCTION: 0x004BA270
 void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int size, unsigned int tagA, unsigned int tagB)
 {
@@ -747,10 +737,20 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int size, unsig
         }
         break;
     case 8:
-        PrintUnmarkedBlocks(*this);
+        for (Block *block = GetNextBlock(0); block; block = GetNextBlock(block))
+        {
+            unsigned int flags = block->flags;
+            if (flags && !(flags & Block::Marked))
+                PrintBlock(block, L"BLOCK");
+        }
         break;
     case 10:
-        PrintUnmarkedBlocks(*this);
+        for (Block *block = GetNextBlock(0); block; block = GetNextBlock(block))
+        {
+            unsigned int flags = block->flags;
+            if (flags && !(flags & Block::Marked))
+                PrintBlock(block, L"BLOCK");
+        }
         break;
     }
 }
