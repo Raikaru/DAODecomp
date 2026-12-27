@@ -625,103 +625,113 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
         BlockRef root = saveFile->GetRootRef();
         BlockRef resolved;
 
-        if (!root.block)
-            goto missing;
-        root.GetGenericListField(&genericList, areaListField);
-        root.GetStructListField(&structList, areaListField);
-        if (!genericList.block && !structList.block)
-            goto missing;
-
-        unsigned int count = 0;
-        if (genericList.block)
-            count = genericList.GetListCount();
-        else if (structList.block)
-            count = structList.GetListCount();
-
-        for (unsigned int i = 0; i < count; ++i)
+        bool hasList = false;
+        if (root.block)
         {
-            BlockRef area, result;
-            BlockRef *handle;
+            root.GetGenericListField(&genericList, areaListField);
+            root.GetStructListField(&structList, areaListField);
+            hasList = genericList.block || structList.block;
+        }
+        if (hasList)
+        {
+            unsigned int count = 0;
             if (genericList.block)
-            {
-                Gff4::GenericBlockRef element = genericList.GetGenericListElement(i);
-                if (!element.block)
-                    continue;
-                handle = element.ResolveStruct(&resolved);
-                area.offset = handle->offset;
-            }
+                count = genericList.GetListCount();
             else if (structList.block)
-            {
-                handle = structList.GetStructListElement(&result, i);
-                area.offset = handle->offset;
-            }
-            else
-                continue;
+                count = structList.GetListCount();
 
-            Gff4::Block *block = handle->block;
-            unsigned int blockOffset = handle->blockOffset;
-            area.blockOffset = blockOffset;
-            area.block = block;
-            if (block)
+            for (unsigned int i = 0; i < count; ++i)
             {
-                const wchar_t *defaultName = 0;
-                const wchar_t *savedName = area.GetWideStringPointer(areaNameField, defaultName);
-                if (areaName == savedName)
+                BlockRef area, result;
+                BlockRef *handle;
+                if (genericList.block)
                 {
-                    if (create)
+                    Gff4::GenericBlockRef element = genericList.GetGenericListElement(i);
+                    if (!element.block)
+                        continue;
+                    handle = element.ResolveStruct(&resolved);
+                    area.offset = handle->offset;
+                }
+                else if (structList.block)
+                {
+                    handle = structList.GetStructListElement(&result, i);
+                    area.offset = handle->offset;
+                }
+                else
+                    continue;
+
+                Gff4::Block *block = handle->block;
+                unsigned int blockOffset = handle->blockOffset;
+                area.blockOffset = blockOffset;
+                area.block = block;
+                if (block)
+                {
+                    const wchar_t *defaultName = 0;
+                    const wchar_t *savedName = area.GetWideStringPointer(areaNameField, defaultName);
+                    if (areaName == savedName)
                     {
-                        if (genericList.block)
-                            genericList.RemoveListElement(i);
-                        else if (structList.block)
-                            structList.RemoveListElement(i);
-                        break;
+                        if (create)
+                        {
+                            if (genericList.block)
+                                genericList.RemoveListElement(i);
+                            else if (structList.block)
+                                structList.RemoveListElement(i);
+                            break;
+                        }
+                        out.block = block;
+                        out.blockOffset = blockOffset;
+                        out.offset = area.offset;
+                        return out;
                     }
-                    out.block = block;
-                    out.blockOffset = blockOffset;
-                    out.offset = area.offset;
-                    return out;
+                }
+            }
+
+            if (create)
+            {
+                BlockRef area;
+                Gff4::Block *block;
+                unsigned int blockOffset, typeWord;
+                bool added = true;
+                if (genericList.block)
+                {
+                    unsigned int index = genericList.GetListCount();
+                    genericList.ResizeList(index + 1);
+                    Gff4::GenericBlockRef created = genericList.GetGenericListElement(index);
+                    if (created.block)
+                    {
+                        created.NewStructBlock(s_areaTemplate);
+                        BlockRef result;
+                        UnpackAreaRef(*created.ResolveStruct(&result), block, blockOffset, typeWord);
+                    }
+                    else
+                        added = false;
+                }
+                else if (structList.block)
+                {
+                    UnpackAreaRef(structList.AppendStructListElement(), block, blockOffset, typeWord);
+                }
+                else
+                    added = false;
+
+                if (added)
+                {
+                    area.offset = typeWord;
+                    area.blockOffset = blockOffset;
+                    area.block = block;
+                    if (block)
+                    {
+                        const wchar_t *name = areaName.c_str();
+                        area.SetWideString(areaNameField, &name);
+                        out.block = block;
+                        out.blockOffset = blockOffset;
+                        out.offset = typeWord;
+                        return out;
+                    }
                 }
             }
         }
-
-        if (create)
-        {
-            BlockRef area;
-            Gff4::Block *block;
-            unsigned int blockOffset, typeWord;
-            if (genericList.block)
-            {
-                unsigned int index = genericList.GetListCount();
-                genericList.ResizeList(index + 1);
-                Gff4::GenericBlockRef created = genericList.GetGenericListElement(index);
-                if (!created.block)
-                    goto missing;
-                created.NewStructBlock(s_areaTemplate);
-                BlockRef result;
-                UnpackAreaRef(*created.ResolveStruct(&result), block, blockOffset, typeWord);
-            }
-            else if (structList.block)
-            {
-                UnpackAreaRef(structList.AppendStructListElement(), block, blockOffset, typeWord);
-            }
-            else
-                goto missing;
-
-            area.offset = typeWord;
-            area.blockOffset = blockOffset;
-            area.block = block;
-            if (block)
-            {
-                const wchar_t *name = areaName.c_str();
-                area.SetWideString(areaNameField, &name);
-                out.block = block;
-                out.blockOffset = blockOffset;
-                out.offset = typeWord;
-                return out;
-            }
-        }
     }
-missing:
+
     out.block = 0;
     out.blockOffset = 0;
     memset(&out.offset, 0, sizeof(out.offset));

@@ -4019,19 +4019,19 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                                 int length = owner->AnimationStepLength(anim);
                                 int duration = action->elapsedMs + length;
                                 action->durationMs = duration;
+                                bool played = false;
                                 if (actor)
                                 {
                                     CAppearance *appearance = actor->appearance;
                                     unsigned short appearanceType = appearance->appearanceType;
-                                    switch (appearanceType)
+                                    if (appearanceType == 0x4e29)
                                     {
-                                    case 0x4e29:
                                         owner->Play(anim, 1.0f, -3.0f, false);
-                                        goto playedEffect;
+                                        played = true;
                                     }
                                 }
-                                owner->Play(anim, 1.0f, 2.5f, false);
-                            playedEffect:;
+                                if (!played)
+                                    owner->Play(anim, 1.0f, 2.5f, false);
                             }
                         }
                         else
