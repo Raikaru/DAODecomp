@@ -54,26 +54,19 @@ static inline void SetSunDirection(Math::Point4f &out, const Math::Vector4f &dir
 }
 
 // FUNCTION: 0x0055BFA0
-void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend, float airIndex, float molecularDensity,
+void AtmosphereSky::Recompute(EC::ChunkManager *layout, float fogBlend, float airIndex, float molecularDensity,
                               float scatteringParameter)
 {
-    EC::ChunkManager *chunkManager;
     Math::Vector4f broadcast;
     Math::Vector4f angular;
     Math::Vector4f weighted, mie;
     Math::Vector4f rotated, ray;
     Math::Vector4f cross, normalDir;
     Math::Vector4f result;
-    if (dirty)
-    {
-        chunkManager = layout;
-    }
-    else
-    {
-        chunkManager = layout;
-        if (fabs(fogBlend - lastFogBlend) < 0.001f)
-            return;
-    }
+    EC::ChunkManager *const *const &source = &layout;
+    EC::ChunkManager *chunkManager = *source;
+    if (!dirty && fabs(fogBlend - lastFogBlend) < 0.001f)
+        return;
     float rayScale = rayleighMultiplier;
     SetVector(ray, 6.95e-6f, 1.18e-5f, 2.44e-5f, 0);
     ScaleIn(ray, rayScale, broadcast);
