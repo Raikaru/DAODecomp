@@ -687,10 +687,6 @@ Helpers the exe expands:
 - SaveGame.cpp `static __forceinline StoryPropertyValue`, `IsStoredItem`, `WriteAbilityList`: as plain `inline` they stay
   out of line (RecordStorySoFarLevelUp 0x00646740, ExportStorySoFar 0x00643F30); IsStoredItem written in place with a
   flag gives 2819 bytes against 2821.
-- SaveLoadProxy.cpp `template <class T> static __forceinline ElementOrDefault`: `folders[i]` / `GetOrDefault(i)` swap
-  the `lea` operands in RefreshHeroes 0x006CFB60 (4 bytes). As plain `inline` the AddHero uses (weight 2) are expanded
-  but the trim loop's two uses at `allowed[j] = allowed[j].Trim()` (computed weight 4: `for i`, a three-operand `&&`,
-  `if (table)`, the row `for` and the `for j`) are called. Not explained by the weights.
 
 Not explained:
 - SaveGame.cpp gotos in IsSupportedVersion 0x00645510 (nested ifs with a false default: 295 bytes against 286;

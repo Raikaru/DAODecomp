@@ -726,11 +726,12 @@ static inline C2DASource *FindNamedTable(const ECBase::ECString &name)
     return store->FindTableByName(name);
 }
 
-template <class T> static __forceinline T &ElementOrDefault(ECBase::ECDynArray<T> &values, unsigned index)
+static inline SaveLoadProxy::SaveEntry &FolderEntryOrDefault(ECBase::ECDynArray<SaveLoadProxy::SaveEntry> &values,
+                                                             const unsigned &index)
 {
-    const T *first = values.RawFirst();
+    const SaveLoadProxy::SaveEntry *first = values.RawFirst();
     const unsigned count = first == 0 ? 0 : values.RawLast() - first;
-    return index < count ? values.CheckedAt(index) : ECBase::ECDynArray<T>::s_default;
+    return index < count ? values.CheckedAt(index) : ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::s_default;
 }
 
 // The caller supplies an empty buffer and keeps it alive while the GFF reader uses its data.
@@ -760,7 +761,7 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
     {
         unsigned size = 0;
         unsigned char *data = 0;
-        ECFileAccess::FileAccess file(ElementOrDefault(folders, i).savePath + L".met", kFileAccessRead,
+        ECFileAccess::FileAccess file(FolderEntryOrDefault(folders, i).savePath + L".met", kFileAccessRead,
                                       kFileOpenExisting, 2);
         ReadSaveMetadata(file, data, size);
         Gff4::ImageView image(data, size);
@@ -799,12 +800,12 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
                 }
 
                 for (unsigned j = 0; j < allowed.size(); ++j)
-                    ElementOrDefault(allowed, j) = ElementOrDefault(allowed, j).Trim(L" \t");
+                    allowed[j] = allowed[j].Trim(L" \t");
                 if (foundModule)
                 {
                     for (unsigned j = 0; j < required.size(); ++j)
                     {
-                        if (!allowed.Contains(ElementOrDefault(required, j).Trim(L" \t")))
+                        if (!allowed.Contains(required[j].Trim(L" \t")))
                         {
                             skipHero = true;
                             break;
@@ -823,8 +824,8 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
 
         if (!skipHero)
         {
-            AddHero(ElementOrDefault(folders, i).characterFolder, ElementOrDefault(folders, i).timestamp, reader,
-                    ElementOrDefault(folders, i).slot, ElementOrDefault(folders, i).kind);
+            AddHero(FolderEntryOrDefault(folders, i).characterFolder, FolderEntryOrDefault(folders, i).timestamp,
+                    reader, FolderEntryOrDefault(folders, i).slot, FolderEntryOrDefault(folders, i).kind);
         }
         delete[] data;
     }
