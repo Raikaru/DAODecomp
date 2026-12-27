@@ -384,8 +384,6 @@ Helpers the exe expands:
   temporary at the call all change BeginTargeting 0x0070BA30 (228, 321, 312 bytes against 313).
 - GameModeExplore.cpp `__forceinline IsInsideAimedArea`: as plain `inline` it is not inlined (MarkAimedArea
   0x00710B90 is 636 bytes against 995).
-- GameModeDialog.cpp `__forceinline IsSpeakerVoiceFinished`: as plain `inline` Update 0x0068DDD0 is 1014 bytes
-  against 1147.
 
 Not explained:
 - GameModeExplore.cpp GetObjectCursorName 0x0070CDA0, `_ReadWriteBarrier()` before `Assign(L"invalid")`: all three
