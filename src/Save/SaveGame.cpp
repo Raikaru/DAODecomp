@@ -1057,19 +1057,16 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
     Gff4::ImageView image(data, size);
     Gff4::StructReader root;
 
+    int saveVersion = -1;
     int buildNumber = -1;
-    bool result;
 
     image.GetRootStructReader(&root);
-    if (root.dataPtr == 0)
-        goto fail;
+    if (root.dataPtr != 0)
     {
         Gff4::Field *versionField = FindField(root, Gff4::FieldId::SavegameVersion);
         Gff4::StructReader section = root.GetStructField(versionField);
-        if (section.dataPtr == 0)
-            goto fail;
+        if (section.dataPtr != 0)
         {
-            int saveVersion;
             {
                 unsigned int defaultValue = buildNumber;
                 Gff4::Field *buildField = FindField(section, Gff4::FieldId::SavegameBuildNumber);
@@ -1085,15 +1082,10 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
                 Gff4::Field *cheatField = FindField(section, Gff4::FieldId::SavegameCheatUsed);
                 section.ReadByte(cheatField, &defaultValue);
             }
-            if (saveVersion == -1)
-                goto fail;
-            result = saveVersion >= 0;
-            goto tail;
         }
     }
-fail:
-    result = false;
-tail:
+
+    const bool result = saveVersion == -1 ? false : saveVersion >= 0;
     if (!s_acceptOldBuilds && buildNumber < 0x1ff7)
     {
         return false;
