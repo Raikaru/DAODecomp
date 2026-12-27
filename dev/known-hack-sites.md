@@ -562,9 +562,8 @@ Helpers the exe expands (as plain `inline` each is called out of line):
   bodies (folded with 0x004696D0) become a 5-byte jump.
 - ObjectBlueprint.cpp `SetDefaultObjectName` (Instantiate 0x00568590, InstantiateAsCrust 0x00567F80),
   ObjectNodeEmitterSpriteLinked.cpp `ScaleAxis` (Fill 0x005850E0), ObjectNodeVFXMesh.cpp `BuildIndexedBatch`
-  (ReplaceMesh 0x0055BC10, 876 bytes against 908), ObjectNodeWeapontrail.cpp `TransformPoint` and `BuildTrailGeometry`
-  (UpdateTrail 0x005B0F60, Instantiate 0x005B1A60), PerspectiveCamera.cpp `transform` (GetFrustumCorners 0x00A25C00,
-  866 against 996).
+  (ReplaceMesh 0x0055BC10, 876 bytes against 908), ObjectNodeWeapontrail.cpp `TransformPoint` (UpdateTrail 0x005B0F60),
+  PerspectiveCamera.cpp `transform` (GetFrustumCorners 0x00A25C00, 866 against 996).
 - Single call sites written in place: ObjectNodeEmitterSprite.cpp `PackParticleColor` (FillQuadsStandardVertex
   0x00550860: 1303 bytes against 1299 with four locals or one expression; the colour packing matches, the following
   axis scaling is scheduled differently); ObjectNodeWeapontrail.cpp `ShiftTrailHistory` (UpdateTrail: 2232 against
@@ -913,16 +912,12 @@ Helpers the exe expands:
   RaycastAllSegmentWalk 541 against 593, ReadTriggerList 691 against 1023. `CopyHitPoint` / `CopyHitNormal` (five and
   three call sites), `WriteObjectList` (six) and `LoadTrigger` (two, with different `gff` / `handle` arguments) are
   helpers the exe expands at every site and stay.
-- CCModule.cpp `__forceinline SavePlacementString` constructors, `ReadAreaList`: WriteToSave is 458 bytes against 1029,
-  ReadCifAreaLists 1292 against 1397 without them. `Gff4::ReadListField(area, FindField(...))` in place of
-  ReadAreaList: 1391 against 1397.
+- CCModule.cpp `__forceinline SavePlacementString` constructors: WriteToSave is 458 bytes against 1029 without them.
   WriteToSave with each branch's two strings as plain locals in place (area list name, then tag): instruction for
   instruction the exe's, but VC8 gives the four strings their own slots (frame 0xEC against 0xB4, 45 bytes differ);
   the exe shares the two slots across the branches, crosswise (area list name at +0xA8 in the creature branch and
   +0x8C in the arrival branch). A `__forceinline` helper taking the tag by value: 1014 bytes against 1029.
-- CRoom.cpp `__forceinline TakeObject`, `CopyRoomList`: TakeInObjects 237 bytes against 430, LoadRml 1603 against 1887.
-  TakeObject written in place (its one call): TakeInObjects 410 against 430; the exe materialises the helper's bool
-  (`setne al; cmp al,1` ... `test al,al`).
+- CRoom.cpp `__forceinline CopyRoomList`: LoadRml is 1603 bytes against 1887.
 - ChunkTile.cpp `__forceinline ReadScatterList`: LoadRml 0x005CEA80 is 641 bytes against 737. Either
   `Gff4::ReadListField` overload in its place: 732 against 737 (`this` spilled early, other register choice).
 - IAreaLayout.cpp `__forceinline ReadByteField`: IAreaLayout::Load 0x005D1290 is 2743 bytes against 2734.
