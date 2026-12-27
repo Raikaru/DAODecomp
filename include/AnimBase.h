@@ -93,7 +93,7 @@ class AnimBase
                       unsigned int hash);               // 0x00A60010
     AnimClip *GetNodeById(unsigned int animId);         // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls
                                                         // AnimClip::GetLengthMs 0x00A38ED0 on the result
-    Quaternion *GetOrientation(Quaternion *outQuat);    // 0x00A5CD00
+    Quaternion GetOrientation();                        // 0x00A5CD00
     Math::Vector4f GetPosition();                       // 0x00A5D9B0
     bool SetOrientation(const Quaternion *orientation); // 0x00A5CCC0
     bool SetPosition(Math::Vector4f *position);         // 0x00A5CD50

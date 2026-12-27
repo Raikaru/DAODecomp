@@ -175,7 +175,7 @@ class __declspec(align(16)) Actor
     Graphics::IBaseObject *GetModelHandle();                                // 0x007D0640
     void GetModelPlacement(Math::Vector4f *position, Quaternion *rotation, Quaternion *third,
                            bool resetFirst);                                                // 0x007D07A0
-    Quaternion *GetOrientation(Quaternion *outQuaternion);                                  // 0x007CDEA0
+    Quaternion GetOrientation();                                                            // 0x007CDEA0
     Math::Vector4f GetPosition();                                                           // 0x007CDD30
     Quaternion GetStageLocalOrientation();                                                  // 0x007CF6F0
     float *GetStageLocalOrientation(float *out);                                            // 0x007CF6F0

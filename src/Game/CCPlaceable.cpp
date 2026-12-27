@@ -2570,10 +2570,7 @@ void CCPlaceable::InitBodyBagFromCreature(CCCreature *creature)
             CCArea *area = creature->GetArea();
             Graphics::ISceneInstance *scene = area->scene;
             AddToScene(scene);
-            {
-                Quaternion orientation;
-                GetAnimation()->SetOrientation(creature->GetAnimation()->GetOrientation(&orientation));
-            }
+            GetAnimation()->SetOrientation(&creature->GetAnimation()->GetOrientation());
             CCArea *a = GetArea();
             if (a != 0)
             {

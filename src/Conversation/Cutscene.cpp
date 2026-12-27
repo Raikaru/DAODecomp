@@ -813,7 +813,7 @@ void EC::Cutscene::Actor::SetOrientation(const Quaternion &quaternion, bool stor
 }
 
 // FUNCTION: 0x007CDEA0
-Quaternion *EC::Cutscene::Actor::GetOrientation(Quaternion *outQuaternion)
+Quaternion EC::Cutscene::Actor::GetOrientation()
 {
     if (mappedCreatureId != 0xffffffff)
     {
@@ -822,8 +822,7 @@ Quaternion *EC::Cutscene::Actor::GetOrientation(Quaternion *outQuaternion)
             CCCreature *creature = GetMappedCreature();
             if (creature != 0)
             {
-                creature->GetAnimation()->GetOrientation(outQuaternion);
-                return outQuaternion;
+                return creature->GetAnimation()->GetOrientation();
             }
         }
     }
@@ -831,17 +830,14 @@ Quaternion *EC::Cutscene::Actor::GetOrientation(Quaternion *outQuaternion)
     {
         if (model != 0)
         {
-            outQuaternion->Quaternion::Quaternion(model->GetOrientation());
-            return outQuaternion;
+            return model->GetOrientation();
         }
         if (assembledEntity != 0)
         {
-            assembledEntity->GetOrientation(outQuaternion);
-            return outQuaternion;
+            return assembledEntity->GetOrientation();
         }
     }
-    *outQuaternion = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
-    return outQuaternion;
+    return Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 // FUNCTION: 0x007CDF30
@@ -1615,10 +1611,9 @@ void EC::Cutscene::Actor::SetStageLocalOrientation(const Quaternion &orientation
 // FUNCTION: 0x007CF6F0
 Quaternion EC::Cutscene::Actor::GetStageLocalOrientation()
 {
-    Quaternion worldOrientation;
     Quaternion out;
     Quaternion inv;
-    Quaternion::Multiply(&out, *player->stageOrientation.Conjugate(&inv), *GetOrientation(&worldOrientation));
+    Quaternion::Multiply(&out, *player->stageOrientation.Conjugate(&inv), GetOrientation());
     return out;
 }
 
@@ -1690,10 +1685,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                 if (voiceEvent)
                 {
                     voiceEvent->Set3DPosition(&actor->GetPosition());
-                    {
-                        Quaternion orientation;
-                        voiceEvent->SetOrientationFromQuat(actor->GetOrientation(&orientation));
-                    }
+                    voiceEvent->SetOrientationFromQuat(&actor->GetOrientation());
                     if (!voiceEvent->IsPlaying(true) && voiceEvent->Start(0, false))
                         isSpeaking = true;
                 }
@@ -2059,8 +2051,7 @@ void EC::Cutscene::Actor::GetModelPlacement(Math::Vector4f *position, Quaternion
         }
         if (rotation != 0)
         {
-            Quaternion tmp;
-            *rotation = *GetOrientation(&tmp);
+            *rotation = GetOrientation();
         }
         if (third != 0)
         {
@@ -4037,15 +4028,9 @@ void CutscenePlayer::Step(float dt, bool playAll)
     if (cameraActor != 0)
     {
         float fov = cameraActor->fov;
-        {
-            Quaternion orient;
-            SetView(&cameraActor->GetPosition(), cameraActor->GetOrientation(&orient), fov);
-        }
+        SetView(&cameraActor->GetPosition(), &cameraActor->GetOrientation(), fov);
         SoundManager::Get()->SetListenerPosition(&cameraActor->GetPosition(), 0);
-        {
-            Quaternion orient;
-            SoundManager::Get()->SetListenerOrientationFromQuat(cameraActor->GetOrientation(&orient));
-        }
+        SoundManager::Get()->SetListenerOrientationFromQuat(&cameraActor->GetOrientation());
         if (state == 5)
         {
             SoundManager::Get()->FlushListenerPosition();
@@ -7154,8 +7139,7 @@ bool CutscenePlayer::Update(float dt)
                     conversation->RemoveMarkedParticipants();
                 if (cameraActor)
                 {
-                    Quaternion orientation;
-                    SetView(&cameraActor->GetPosition(), cameraActor->GetOrientation(&orientation), cameraActor->fov);
+                    SetView(&cameraActor->GetPosition(), &cameraActor->GetOrientation(), cameraActor->fov);
                 }
                 state = 3;
                 if (ownsScene && scene && g_graphics->GetCurrentScene() != scene)

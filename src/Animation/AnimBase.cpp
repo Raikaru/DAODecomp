@@ -310,19 +310,15 @@ bool AnimBase::SetOrientation(const Quaternion *orientation)
 }
 
 // FUNCTION: 0x00A5CD00
-Quaternion *AnimBase::GetOrientation(Quaternion *outQuat)
+Quaternion AnimBase::GetOrientation()
 {
     AnimModelLods *lods = modelLods;
-    Graphics::IBaseObject *model = lods->currentModel;
-    outQuat->x = 0.0f;
-    outQuat->y = 0.0f;
-    outQuat->z = 0.0f;
-    outQuat->w = 1.0f;
-    if (model)
+    Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
+    if (lods->currentModel)
     {
-        *outQuat = lods->currentModel->GetOrientation();
+        orientation = lods->currentModel->GetOrientation();
     }
-    return outQuat;
+    return orientation;
 }
 
 // FUNCTION: 0x00A5CD50
@@ -875,10 +871,7 @@ bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECStrin
     if (voiceEmitter == 0)
     {
         voiceEmitter = new SoundEmitter;
-        {
-            Quaternion orientation;
-            voiceEmitter->SetFromRotation(GetOrientation(&orientation));
-        }
+        voiceEmitter->SetFromRotation(&GetOrientation());
         if (voiceAtListener)
         {
             Math::Vector4f listener;
@@ -891,7 +884,7 @@ bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECStrin
             offset.y = 0.0f;
             offset.z = 1.8f;
             Math::Vector4f pos;
-            pos.v = _mm_add_ps(GetPosition().v, offset.v);
+            pos.v = _mm_add_ps(offset.v, GetPosition().v);
             voiceEmitter->SetPosition(&pos);
         }
     }
@@ -1065,7 +1058,6 @@ AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
 bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blendRate,
                                  ECBase::ECString *treeName, bool startRootMotion)
 {
-    Quaternion orientation;
     bool found = false;
     if (animId == 0)
     {
@@ -1078,7 +1070,7 @@ bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOf
         if (startRootMotion && found)
         {
             AnimClip *node = GetNodeById(animId);
-            rootMotion.Start(node, GetPosition(), GetOrientation(&orientation), speed);
+            rootMotion.Start(node, GetPosition(), &GetOrientation(), speed);
         }
     }
     return found;
@@ -1538,7 +1530,6 @@ int AnimBase::GetAnimationTimeById(int animId)
 // FUNCTION: 0x00A5F9C0
 void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
 {
-    Quaternion orientation;
     bool ok = false;
     bool looping = IsAnimationLooping(currentAnimId);
     ECBase::ECString *prevTree = &previousRootTree;
@@ -1555,7 +1546,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
         if (startRootMotion && ok)
         {
             AnimClip *node = GetNodeById(currentAnimId);
-            rootMotion.Start(node, GetPosition(), GetOrientation(&orientation), speed);
+            rootMotion.Start(node, GetPosition(), &GetOrientation(), speed);
         }
     }
     else
