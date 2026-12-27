@@ -5685,13 +5685,11 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
 
         CutscenePlayer *p = actor->player;
         {
-            const Math::Vector4f rotated(
-                Quaternion::RotateVector(&Math::Vector4f(), &p->stageOrientation, &targetPlace)->v);
-            const Math::Vector4f offset(p->stagePosition.simd);
-            _ReadBarrier();
-            p = actor->player;
-            _mm_store_ps(targetWorld.v.m128_f32, _mm_add_ps(rotated.v, offset.v));
+            const Vector3f *const &origin = &p->stagePosition;
+            targetWorld.v = _mm_add_ps(
+                Quaternion::RotateVector(&Math::Vector4f(), &p->stageOrientation, &targetPlace)->v, origin->simd);
         }
+        p = actor->player;
         {
             Math::Vector4f sourceWorld;
             sourceWorld.v = _mm_add_ps(p->stagePosition.simd,
