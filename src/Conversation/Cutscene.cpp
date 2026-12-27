@@ -226,12 +226,6 @@ char __cdecl ReadAreaTagAndLodPosition(ECBase::ECString *resourceName, ECBase::E
 
 } // namespace EC
 
-inline double TimeValue(const volatile float &x)
-{
-    double t = x;
-    return t;
-}
-
 static inline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipRecord &record)
 {
     if (clips.IndexOf(record) == -1)
@@ -3089,11 +3083,12 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
     Curve *const &p1 = CurveAt(1);
     Curve *const &p0 = CurveAt(0);
 
-    float t0 = TimeValue(tLocal) + start;
+    const float &actionStart = start;
+    float t0 = tLocal + actionStart;
     rot.x = p0->SlopeAt(t0);
-    float t1 = TimeValue(tLocal) + start;
+    float t1 = tLocal + actionStart;
     rot.y = p1->SlopeAt(t1);
-    float t2 = TimeValue(tLocal) + start;
+    float t2 = tLocal + actionStart;
     rot.z = p2->SlopeAt(t2);
     this->actor->travelSlope = rot;
 }
