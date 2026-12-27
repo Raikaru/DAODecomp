@@ -139,8 +139,6 @@ Not explained:
 ## src/App
 
 Helpers the exe expands:
-- Console.cpp `__forceinline TrimCommand`: ExpandNestedCommands 0x00841660 is 1207 bytes; the two uses written in
-  place give 1191. Sites at weight 1/4 and 2; never expanded as plain `inline`.
 - CClientOptions.cpp `__forceinline RegisterOption`, `FindOptionPair`, `FindOptionPairAt` (weight 1 and below): plain
   `inline` changes the constructor and ApplyChangedOptions 0x005E1370; RegisterOption written as a macro changes the
   constructor too.
