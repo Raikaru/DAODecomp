@@ -464,28 +464,19 @@ CameraControllerBase::~CameraControllerBase()
 {
 }
 
-__forceinline bool CameraControllerBase::ReadCreatureHeight(unsigned int target, float &height)
-{
-    CCCreature *creature = FindCreature(target);
-    if (creature)
-    {
-        bool followed;
-        {
-            unsigned int id = creature->CGameObject_data.Get();
-            followed = followedObjects.Contains(&id);
-        }
-        height = creature->GetHeight(followed);
-        return true;
-    }
-    return false;
-}
-
 // FUNCTION: 0x007EEA70
 void CameraControllerBase::UpdateTargetHeight(float dt)
 {
     static float s_targetHeightEaseSeconds = 0.15f;
     float height = 0.0f;
-    ReadCreatureHeight(targetId, height);
+    const unsigned int target = targetId;
+    CCCreature *creature = FindCreature(target);
+    if (creature)
+    {
+        unsigned int id = creature->CGameObject_data.Get();
+        const bool followed = followedObjects.Contains(&id);
+        height = creature->GetHeight(followed);
+    }
 
     float distance = fabsf(height - targetHeight);
     float ease = s_targetHeightEaseSeconds > Math::EPSILON ? s_targetHeightEaseSeconds : Math::EPSILON;
