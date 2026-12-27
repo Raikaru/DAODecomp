@@ -69,6 +69,11 @@ using ECBase::ECString;
 extern ECString g_emptyString;
 extern ECString g_mmhExtension;
 
+// "attr" children have a case of their own in every node reader, but nothing is read from them.
+static inline void SkipAttributes(const Gff4::StructReader &)
+{
+}
+
 static inline float ReadSpawnFloat(Gff4::StructReader *reader, unsigned id, float fallback)
 {
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
@@ -802,7 +807,8 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
         switch (label)
         {
         case 0x72747461: // attr
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x65646f6e:
             child = ReadBoneBlueprint(&sub);
             break;
@@ -855,7 +861,6 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
             child = ReadEmitterBlueprint(&sub);
             break;
         }
-    checkChild:
         if (child)
         {
             node->children.push_back(child);
@@ -894,7 +899,8 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
         switch (label)
         {
         case 0x72747461: // attr
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x65646f6e:
             child = ReadBoneBlueprint(&sub);
             break;
@@ -947,7 +953,6 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
             child = ReadEmitterBlueprint(&sub);
             break;
         }
-    checkChild:
         if (child)
         {
             node->children.push_back(child);
@@ -1139,7 +1144,8 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
         switch (label)
         {
         case 0x72747461: // attr
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x65646f6e:
             child = ReadBoneBlueprint(&sub);
             break;
@@ -1192,7 +1198,6 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
             child = ReadEmitterBlueprint(&sub);
             break;
         }
-    checkChild:
         if (child)
         {
             node->children.push_back(child);
@@ -1323,7 +1328,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         switch (label)
         {
         case 0x72747461:
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x65646f6e:
             child = ReadBoneBlueprint(&sub);
             break;
@@ -1379,7 +1385,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             ReadNodeBoundingBox(&sub, blueprint);
             break;
         }
-    checkChild:
         if (child != 0)
         {
             node->children.push_back(child);
@@ -1509,7 +1514,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             ReadClothMeshGroup(&sub, node);
             break;
         case 0x72747461: // attr
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x65646f6e: // node
             child = ReadBoneBlueprint(&sub);
             break;
@@ -1562,7 +1568,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             child = ReadEmitterBlueprint(&sub);
             break;
         }
-    checkChild:
         if (child)
         {
             node->children.push_back(child);
@@ -1596,7 +1601,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         switch (label)
         {
         case 0x72747461:
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x65646f6e:
             child = ReadBoneBlueprint(&sub);
             break;
@@ -1649,7 +1655,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             child = ReadEmitterBlueprint(&sub);
             break;
         }
-    checkChild:
         if (child != 0)
         {
             node->children.push_back(child);
@@ -1798,7 +1803,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         switch (label)
         {
         case 0x72747461: // attr
-            goto checkChild;
+            SkipAttributes(childReader);
+            break;
         case 0x616c7073: // spla
             ReadEmitterSplatParams(&childReader, bp);
             break;
@@ -1863,7 +1869,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             ReadSpawnVolume(&childReader, bp);
             break;
         }
-    checkChild:
         if (child != 0)
         {
             bp->children.push_back(child);
@@ -1901,7 +1906,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             ReadLightProbeIrradianceNode(&sub, node);
             break;
         case 0x72747461:
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x65646f6e:
             child = ReadBoneBlueprint(&sub);
             break;
@@ -1954,7 +1960,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             child = ReadEmitterBlueprint(&sub);
             break;
         }
-    checkChild:
         if (child != 0)
         {
             node->children.push_back(child);
@@ -2001,7 +2006,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         switch (label)
         {
         case 0x72747461: // attr
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x61746f72:
             ReadNodeRotation(&sub, node);
             break;
@@ -2054,7 +2060,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             child = ReadCrustBlueprint(&sub);
             break;
         }
-    checkChild:
         if (child)
         {
             node->children.push_back(child);
@@ -2162,7 +2167,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         switch (label)
         {
         case 0x72747461: // attr
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x61746f72:
             ReadNodeRotation(&sub, node);
             break;
@@ -2215,7 +2221,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             child = ReadCrustBlueprint(&sub);
             break;
         }
-    checkChild:
         if (child)
         {
             node->children.push_back(child);
@@ -2310,7 +2315,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         switch (label)
         {
         case 0x72747461: // attr
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x786f6262: // bbox
             ReadNodeBoundingBox(&sub, blueprint);
             break;
@@ -2369,7 +2375,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             child = ReadEmitterBlueprint(&sub);
             break;
         }
-    checkChild:
         if (child)
         {
             node->children.push_back(child);
@@ -2511,7 +2516,8 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTarget
         switch (label)
         {
         case 0x72747461: // attr
-            goto checkChild;
+            SkipAttributes(sub);
+            break;
         case 0x65646f6e:
             child = ReadBoneBlueprint(&sub);
             break;
@@ -2567,7 +2573,6 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTarget
             ReadNodeBoundingBox(&sub, blueprint);
             break;
         }
-    checkChild:
         if (child)
         {
             node->children.push_back(child);
