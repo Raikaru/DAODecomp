@@ -228,9 +228,6 @@ Helpers the exe expands:
   RotateVector instances and RotateVector4.
 
 Not explained:
-- Quaternion.cpp Quaternion::Conjugate 0x004CBCB0, `Quaternion *__restrict out`: without it the first `fld [ecx]` is
-  scheduled before `mov eax,[esp+4]` (6 bytes). A temporary `Quaternion(-x, -y, -z, w)` (71 bytes), a named local and a
-  `const` member do not help.
 - PooledList.h `volatile int count`: without it PushFront / PushBack (0x00A38430 / 0x00A38470) hoist `count++` above the
   `tail` / `head` test; the exe increments on both paths after it.
 - DAThreadManager.cpp `#pragma hdrstop` (all its headers precompiled): the exe has the inline DAThreadManager

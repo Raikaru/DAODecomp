@@ -1446,10 +1446,7 @@ bool CClientExoApp::FrameUpdate()
                                   Quaternion::FromYawPitchRoll(shake->x * 50.0f, shake->y * 50.0f, 0.0f)),
             Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
     }
-    {
-        Quaternion conjugate;
-        rotation = *rotation.Conjugate(&conjugate);
-    }
+    rotation = rotation.Conjugate();
     Graphics::ICamera *renderer = g_graphics->GetCurrentScene()->GetCamera();
     if (renderer)
     {

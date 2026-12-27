@@ -37,7 +37,7 @@ class Quaternion : public Math::VectorUA4f
     // (not Vector4f, whose operator= is out of line)
     static Math::Float4 *RotateVector4(Math::Float4 *out, const Quaternion *q, const Math::Float4 *v);
     Quaternion *FromAxisAngle(const float *axis, float angle);
-    Quaternion *Conjugate(Quaternion *__restrict out);
+    Quaternion Conjugate() const;
     template <class V> V *GetXAxis(V *out) const; // 0x004CBCE0, writes xyz only
     template <class V> V *GetYAxis(V *out) const; // 0x004CBD30, writes xyz only
     template <class V> V *GetZAxis(V *out) const; // 0x004CBD80, writes xyz only

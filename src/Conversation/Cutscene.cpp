@@ -1597,11 +1597,9 @@ void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *pos, bool storeBase)
 // FUNCTION: 0x007CF640
 Math::Vector4f *EC::Cutscene::Actor::GetStageLocalPosition(Math::Vector4f *out)
 {
-    const Vector3f *st = &player->stagePosition;
-    Quaternion inv;
-    Math::Vector4f diff;
-    diff.v = _mm_sub_ps(GetPosition().v, st->simd);
-    Quaternion::RotateVector(out, player->stageOrientation.Conjugate(&inv), &diff);
+    const Vector3f *const &origin = &player->stagePosition;
+    Quaternion::RotateVector(out, &static_cast<const Quaternion &>(player->stageOrientation.Conjugate()),
+                             &static_cast<const Math::Vector4f &>(GetPosition() - origin->xyzw));
     return out;
 }
 
@@ -1617,8 +1615,7 @@ Quaternion EC::Cutscene::Actor::GetStageLocalOrientation()
 {
     Quaternion worldOrientation;
     Quaternion out;
-    Quaternion inv;
-    Quaternion::Multiply(&out, *player->stageOrientation.Conjugate(&inv), *GetOrientation(&worldOrientation));
+    Quaternion::Multiply(&out, player->stageOrientation.Conjugate(), *GetOrientation(&worldOrientation));
     return out;
 }
 
@@ -1967,10 +1964,9 @@ void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
             actor->SetStagePlace(adjustedPosition, false);
         }
         {
-            Quaternion inv;
             Quaternion product;
             actor->SetStageLocalOrientation(
-                *Quaternion::Multiply(&product, actor->GetStageLocalOrientation(), *appliedGadRotation.Conjugate(&inv)),
+                *Quaternion::Multiply(&product, actor->GetStageLocalOrientation(), appliedGadRotation.Conjugate()),
                 false);
         }
         ResetAppliedGad();
@@ -3284,25 +3280,20 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             Quaternion relativeOrientation;
             Math::VectorUA4f relativePosition;
             {
-                Quaternion inverseOrigin;
                 Math::Vector4f rotated;
                 Actor *source = actor;
                 Math::Vector4f delta;
                 Math::Vector4f localPosition;
                 const __m128 stagePosition = source->GetStageLocalPosition(&localPosition)->v;
                 delta.v = _mm_sub_ps(stagePosition, source->originPos.v);
-                Math::Vector4f *offset =
-                    Quaternion::RotateVector(&rotated, actor->originOri.Conjugate(&inverseOrigin), &delta);
+                Math::Vector4f *offset = Quaternion::RotateVector(
+                    &rotated, &static_cast<const Quaternion &>(actor->originOri.Conjugate()), &delta);
                 relativePosition.x = offset->x;
                 relativePosition.y = offset->y;
                 relativePosition.z = offset->z;
                 relativePosition.w = 1.0f;
             }
-            {
-                Quaternion inverseOrigin;
-                Quaternion::Multiply(&relativeOrientation, *actor->originOri.Conjugate(&inverseOrigin),
-                                     actor->GetStageLocalOrientation());
-            }
+            Quaternion::Multiply(&relativeOrientation, actor->originOri.Conjugate(), actor->GetStageLocalOrientation());
             self->AttachToObjectNode(targetModel, targetNode, targetNode->GetName(), &relativePosition,
                                      &relativeOrientation);
             if (actor->player->state == 5)

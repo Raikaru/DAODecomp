@@ -148,10 +148,7 @@ void Physics::PhysicsObject::SetOrientation(const Quaternion *q, Quaternion *oth
     if (!v.IsEmpty())
     {
         Quaternion r;
-        {
-            Quaternion conj;
-            Quaternion::Multiply(&r, *q, *other->Conjugate(&conj));
-        }
+        Quaternion::Multiply(&r, *q, other->Conjugate());
 
         r.Normalize();
         PhysicsActor **it = v.Begin();

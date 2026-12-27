@@ -284,13 +284,9 @@ Quaternion *Quaternion::FromAxisAngle(const float *axis, float angle)
 }
 
 // FUNCTION: 0x004CBCB0
-Quaternion *Quaternion::Conjugate(Quaternion *__restrict out)
+Quaternion Quaternion::Conjugate() const
 {
-    out->x = -x;
-    out->y = -y;
-    out->z = -z;
-    out->w = w;
-    return out;
+    return Quaternion(-x, -y, -z, w);
 }
 
 // FUNCTION: 0x004CBCE0

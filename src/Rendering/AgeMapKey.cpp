@@ -1359,8 +1359,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
 {
     previousWorldPosition = worldPosition;
     previousInheritPosition = inheritPosition;
-    Quaternion conjugate;
-    previousInheritRotationConjugate = *inheritRotation.Conjugate(&conjugate);
+    previousInheritRotationConjugate = inheritRotation.Conjugate();
     if (emitterBlueprint->options.hasTarget)
     {
         if (targetNode != 0)
@@ -1402,7 +1401,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     {
         previousWorldPosition = worldPosition;
         previousInheritPosition = inheritPosition;
-        previousInheritRotationConjugate = *inheritRotation.Conjugate(&conjugate);
+        previousInheritRotationConjugate = inheritRotation.Conjugate();
     }
 }
 

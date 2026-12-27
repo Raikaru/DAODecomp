@@ -139,10 +139,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
             {
                 Quaternion target = Quaternion::FromYawPitchRoll(targetYaw, 0.0f, 0.0f);
                 Quaternion delta;
-                {
-                    Quaternion conj;
-                    Quaternion::Multiply(&delta, target, *baseOrientation.Conjugate(&conj));
-                }
+                Quaternion::Multiply(&delta, target, baseOrientation.Conjugate());
                 float baseYaw = Quaternion::Yaw(&baseOrientation);
                 float deltaYaw = Quaternion::Yaw(&delta);
                 if (fabs(deltaYaw) > Math::EPSILON)

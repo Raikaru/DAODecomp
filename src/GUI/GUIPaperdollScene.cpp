@@ -737,7 +737,6 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraTargetPosition.xyzw, 0.0f, 0);
         g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraTargetOrientation, 0.0f, false);
     }
-    Quaternion orientationResult;
     {
         Quaternion orientation;
         creatureOrientation = *Quaternion::Multiply(&orientation, creatureOrientation,
@@ -784,9 +783,12 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         if (sceneCamera != 0)
         {
             Quaternion orientation = cameraOrientation;
-            orientation =
-                *Quaternion::Multiply(&orientationResult, orientation, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
-            orientation = *orientation.Conjugate(&orientationResult);
+            {
+                Quaternion product;
+                orientation =
+                    *Quaternion::Multiply(&product, orientation, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
+            }
+            orientation = orientation.Conjugate();
             sceneCamera->SetPositionOrientation(&cameraPosition.x, &orientation.x);
         }
     }
@@ -1180,7 +1182,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         orientation =
             *Quaternion::Multiply(::new (&work.bodyRotated) Quaternion, orientation,
                                   *::new (&work.axisStorage) Quaternion(Quaternion::FromYawPitchRoll(0, 90, 0)));
-        orientation = *orientation.Conjugate(&work.conjugate);
+        orientation = *::new (&work.conjugate) Quaternion(orientation.Conjugate());
         if (sceneCamera)
         {
             sceneCamera->SetPositionOrientation(&cameraPosition.x, &orientation.x);

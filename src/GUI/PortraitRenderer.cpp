@@ -154,10 +154,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
             Quaternion product;
             q = *Quaternion::Multiply(&product, q, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
         }
-        {
-            Quaternion conjugate;
-            q = *q.Conjugate(&conjugate);
-        }
+        q = q.Conjugate();
 
         Math::Vector4f head(0.0f, 0.0f, 0.0f, 1.0f);
         float angle = -facing * 0.017453279346227646;

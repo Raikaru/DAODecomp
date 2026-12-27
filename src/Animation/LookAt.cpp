@@ -160,9 +160,8 @@ void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Qu
     if (flag != 0)
     {
         p->Update(dt, *q, force);
-        Quaternion c;
         Quaternion product;
-        *q = *Quaternion::Multiply(&product, *q, *p->rotation.Conjugate(&c));
+        *q = *Quaternion::Multiply(&product, *q, p->rotation.Conjugate());
     }
     else
     {
@@ -172,9 +171,8 @@ void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Qu
             return;
         }
         p->Update(dt, *Quaternion::UnitW(), force);
-        Quaternion c;
         Quaternion product;
-        *q = *Quaternion::Multiply(&product, *q, *p->rotation.Conjugate(&c));
+        *q = *Quaternion::Multiply(&product, *q, p->rotation.Conjugate());
     }
 }
 
@@ -192,10 +190,9 @@ void LookAt::RecomputeTargetRotation()
             }
             {
                 Quaternion product;
-                Quaternion conjugate;
                 Quaternion rotation =
                     Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f);
-                targetRotation = *Quaternion::Multiply(&product, *eyeOrientation.Conjugate(&conjugate), rotation);
+                targetRotation = *Quaternion::Multiply(&product, eyeOrientation.Conjugate(), rotation);
             }
             targetRotation.Normalize();
             float yaw2 = Quaternion::Yaw(&targetRotation);
@@ -287,15 +284,12 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Mat
                     rotation = *Quaternion::Multiply(&product, rotation, s_modelEyeRotation);
                 }
                 {
-                    Quaternion conjugate;
                     Quaternion product;
-                    rotation =
-                        *Quaternion::Multiply(&product, rotation, *cfg->headController.rotation.Conjugate(&conjugate));
+                    rotation = *Quaternion::Multiply(&product, rotation, cfg->headController.rotation.Conjugate());
                 }
                 {
                     Quaternion product;
-                    Quaternion conjugate;
-                    const Quaternion *up = Quaternion::Multiply(&product, *orientation.Conjugate(&conjugate), rotation);
+                    const Quaternion *up = Quaternion::Multiply(&product, orientation.Conjugate(), rotation);
                     // The product goes straight to the component-wise conversion at 0x004621A0.
                     outUp->Math::VectorUA4f::VectorUA4f(up);
                 }
