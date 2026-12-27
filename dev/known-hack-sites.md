@@ -109,8 +109,8 @@ Helpers the exe expands:
 - AnimModelLods.cpp `__forceinline ClearLodMap`: Reset 0x00A67FC0 changes as plain `inline`.
 - FacialAnimationPlayer.cpp `__forceinline MakeClosest`, `Slerp`, `BlendBonePoses`, `EvaluateBone`: ApplyPose
   0x0084F550 (registered NONMATCHING, 416 bytes); each one alone as plain `inline` leaves 1920 to 3054 bytes differing.
-- ModelAnimation.cpp `__forceinline SampledEvent::Read` / `Emit` (and the `EventLookup` placement new): SweepEvents
-  0x00815990 is 1427 to 1430 bytes with plain locals for the reader, against 1360.
+- ModelAnimation.cpp `__forceinline SampledEvent::Read` (and the `EventLookup` placement new): SweepEvents
+  0x00815990 is 1427 to 1430 bytes with plain locals for the reader, against 1360. The Emit helper is gone.
 - ModelAnimationTree.cpp `__forceinline AppendContribution` (two call sites, both expanded in the exe):
   CollectActiveClips 0x008149D0 is 1296 bytes against 1473 as a plain `inline` helper, which is called out of line.
 - PartConfig.cpp `__forceinline ApplyDegreeTuningToPart`, `ComputePartLimitsInDegrees`: ApplyDegreeTuning 0x007F5FB0
