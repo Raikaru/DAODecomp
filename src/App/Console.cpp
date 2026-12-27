@@ -224,25 +224,11 @@ void Console::Console::ExtendToCommonPrefix()
     } while (more);
 }
 
-static inline const wchar_t &ClampedCharacter(const ECBase::ECString &text, unsigned index)
-{
-    if (index <= text.size())
-        return text.c_str()[index];
-    return text.c_str()[text.size()];
-}
-
 static inline wchar_t ScanCharacter(const ECBase::ECString &text, unsigned index)
 {
     if (index <= text.size())
         return text[index];
     return 0;
-}
-
-static __forceinline void TrimCommand(ECBase::ECString &text)
-{
-    unsigned last = text.size() - 1;
-    if (ClampedCharacter(text, last) == L'\r' || ClampedCharacter(text, last) == L'\n')
-        text = text.CheckedSubstring(0, last);
 }
 
 // FUNCTION: 0x00841660
@@ -255,7 +241,11 @@ const ECBase::ECString &Console::Console::ExpandNestedCommands(const ECBase::ECS
         if (!IsNotTraceCommand(text))
         {
             s_result = text;
-            TrimCommand(s_result);
+            // Clamp an out-of-range index to the terminating null character.
+            unsigned last = s_result.size() - 1;
+            if (*(last <= s_result.size() ? s_result.c_str() + last : s_result.c_str() + s_result.size()) == L'\r' ||
+                *(last <= s_result.size() ? s_result.c_str() + last : s_result.c_str() + s_result.size()) == L'\n')
+                s_result = s_result.CheckedSubstring(0, last);
             return s_result;
         }
 
@@ -292,7 +282,10 @@ const ECBase::ECString &Console::Console::ExpandNestedCommands(const ECBase::ECS
         ECBase::ECString tail = text.CheckedSubstring(start, ECBase::ECString::npos);
         output = output + tail;
         s_result = output;
-        TrimCommand(s_result);
+        unsigned last = s_result.size() - 1;
+        if (*(last <= s_result.size() ? s_result.c_str() + last : s_result.c_str() + s_result.size()) == L'\r' ||
+            *(last <= s_result.size() ? s_result.c_str() + last : s_result.c_str() + s_result.size()) == L'\n')
+            s_result = s_result.CheckedSubstring(0, last);
     }
     return s_result;
 }
