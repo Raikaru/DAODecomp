@@ -6123,60 +6123,55 @@ void CutscenePlayer::ApplyHenchmanActions()
     }
 }
 
-static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamera *self)
-{
-    EC::Cutscene::Actor *owner = self->actor;
-    CutscenePlayer *player = owner->player;
-    _ReadBarrier();
-    const Gff4::FileHeader *header = player->stage.data;
-    if (!header || player->stage.size <= sizeof(Gff4::FileHeader) || header->magic != 0x20464647)
-        return;
-    if (self->firstFrame)
-    {
-        if (header->version != 0x302e3456)
-            return;
-    }
-    else if (header->version != 0x302e3456)
-    {
-        return;
-    }
-
-    if (self->isHenchmanStageCamera)
-    {
-        EC::Cutscene::Actor *henchman = player->henchmanActor;
-        if (henchman)
-        {
-            ECBase::ECDynArray<EC::Cutscene::Actor::Action *> &actions = henchman->actions;
-            for (unsigned index = 0; index < actions.size(); ++index)
-            {
-                if (actions[index]->type == 0x19)
-                {
-                    EC::Cutscene::Actor::Action *action = *actions.At(index);
-                    const ECBase::ECString &place =
-                        static_cast<EC::Cutscene::Actor::ActionJumpToPlace *>(action)->placeTag;
-                    self->name = self->actor->player->stage.GetPlaceDefaultCamera(place);
-                    break;
-                }
-            }
-        }
-        else
-        {
-            self->name.Assign(L"");
-        }
-    }
-    else if (self->isDefaultStageCamera)
-    {
-        self->name = owner->player->stage.GetPlaceDefaultCamera(self->name);
-    }
-    self->PlaceStageCamera();
-}
-
 // FUNCTION: 0x007DF2F0
 void EC::Cutscene::Actor::ActionJumpToCamera::Update(float dt, float tLocal)
 {
     if (!resolved)
     {
-        InitStageCamera(this);
+        const Gff4::FileHeader *header = actor->player->stage.data;
+        bool supported = false;
+        if (header && actor->player->stage.size > sizeof(Gff4::FileHeader) && header->magic == 0x20464647)
+        {
+            if (firstFrame)
+            {
+                if (header->version == 0x302e3456)
+                    supported = true;
+            }
+            else if (header->version == 0x302e3456)
+            {
+                supported = true;
+            }
+        }
+        if (supported)
+        {
+            if (isHenchmanStageCamera)
+            {
+                Actor *henchman = actor->player->henchmanActor;
+                if (henchman)
+                {
+                    ECBase::ECDynArray<Action *> &actions = henchman->actions;
+                    for (unsigned index = 0; index < actions.size(); ++index)
+                    {
+                        if (actions[index]->type == 0x19)
+                        {
+                            Action *action = *actions.At(index);
+                            const ECBase::ECString &place = static_cast<ActionJumpToPlace *>(action)->placeTag;
+                            name = actor->player->stage.GetPlaceDefaultCamera(place);
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    name.Assign(L"");
+                }
+            }
+            else if (isDefaultStageCamera)
+            {
+                name = actor->player->stage.GetPlaceDefaultCamera(name);
+            }
+            PlaceStageCamera();
+        }
         resolved = true;
     }
 
