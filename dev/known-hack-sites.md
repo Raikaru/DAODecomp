@@ -187,10 +187,6 @@ Shared header or class:
 Helpers the exe expands:
 - CConversation.cpp `static __forceinline SkipLine`: as plain `inline` it stays out of line and OfferReplies 0x007F1A40
   is 933 bytes against 1100. `ConversationFile::IsLineSkip` is a call in the exe, so it is not that member.
-- Cutscene.cpp `static __forceinline InitStageCamera` with a `_ReadBarrier` in ActionJumpToCamera::Update 0x007DF2F0
- : the exe keeps `actor` in edx and reloads `player` from it in the
-  default-camera branch. Without the barrier, or written in place with `stage.IsValid()`, the player load is shared
-  (421 bytes against 427); as plain `inline` the helper is not inlined (63 bytes).
 
 Not explained:
 - Cutscene.cpp `RoundFloat(volatile float)` (`static inline`) in RealignOrientation 0x007D0850: the exe rounds |dot| to
