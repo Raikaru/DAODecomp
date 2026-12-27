@@ -711,31 +711,29 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
             col = state->legStartCell >> 16;
             row = state->legStartCell & 0xffff;
         }
-        // Every path into the loop advances the route index first. This test can never pass (count is non-zero
-        // here), but it gives the loop a second entry, and VC8 then leaves the loop top unpadded and unrotated and
-        // keeps the "jb found; jmp top" latch of the original. The duplicated increments merge into one.
-        if (!count)
-            goto advance;
+        bool found = false;
         ++state->abstractRouteIndex;
-    nextEntrance:
-        if (state->abstractRouteIndex < last)
+        while (!found)
         {
-            if (!map)
-                goto advance;
-            map->EntranceCell(route[state->abstractRouteIndex] >> 16, route[state->abstractRouteIndex] & 0xffff,
-                              &endCol, &endRow);
-            if (grid->CellKind(endRow, endCol) >= 8)
+            if (state->abstractRouteIndex < last)
             {
-            advance:
-                ++state->abstractRouteIndex;
-                goto nextEntrance;
+                if (map)
+                {
+                    map->EntranceCell(route[state->abstractRouteIndex] >> 16, route[state->abstractRouteIndex] & 0xffff,
+                                      &endCol, &endRow);
+                    if (grid->CellKind(endRow, endCol) < 8)
+                        found = true;
+                }
+                if (!found)
+                    ++state->abstractRouteIndex;
             }
-        }
-        else
-        {
-            state->abstractRouteIndex = last;
-            endCol = grid->ColumnOfPoint(state->goalPosition);
-            endRow = grid->RowOfPoint(state->goalPosition);
+            else
+            {
+                state->abstractRouteIndex = last;
+                endCol = grid->ColumnOfPoint(state->goalPosition);
+                endRow = grid->RowOfPoint(state->goalPosition);
+                found = true;
+            }
         }
     }
     if (col == -1 || row == -1 || endCol == -1 || endRow == -1)
