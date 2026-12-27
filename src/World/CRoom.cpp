@@ -63,20 +63,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern const unsigned int kReadPriorityHigh;
 
-static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
-{
-    bool available = room->pendingObjects[i] != 0;
-    if (available == true)
-    {
-        delete scene[i];
-        scene[i] = room->pendingObjects[i];
-        scene[i]->SetRoom(room);
-        scene[i]->SetFlagBits(0x8000);
-        room->pendingObjects[i] = 0;
-    }
-    return available;
-}
-
 static inline void ResetDarkness(Math::SineFade &fade)
 {
     fade.from = 1.0f;
@@ -292,7 +278,16 @@ void CRoom::TakeInObjects(EC::ChunkManager *layout)
     int placed = 0;
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (TakeObject(this, i, scene))
+        bool available = pendingObjects[i] != 0;
+        if (available == true)
+        {
+            delete scene[i];
+            scene[i] = pendingObjects[i];
+            scene[i]->SetRoom(this);
+            scene[i]->SetFlagBits(0x8000);
+            pendingObjects[i] = 0;
+        }
+        if (available)
         {
             ++placed;
             layout->scene->PlaceModelObject(scene[i], this, &placements[i]);
