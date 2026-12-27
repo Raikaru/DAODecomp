@@ -1065,32 +1065,28 @@ int CCCreature::MergeAttackResults(int a, int b)
         a = 1;
     if (b == 2)
         b = 1;
-    else if (b == 0)
+    if (b == 0)
         r = a;
-    if (b != 0)
+    else if (a == 0)
+        r = b;
+    else if (a == 1)
     {
-        if (a == 0)
-            r = b;
+        if (b == 1)
+            r = 1;
+        if (b == 3)
+            r = 1;
         else
-        {
-            if (a == 1)
-            {
-                if (b == 1 || b == 3)
-                    r = 1;
-                else
-                    _ReadWriteBarrier();
-            }
-            else if (a == 3)
-            {
-                if (b == 1)
-                    r = 1;
-                else if (b == 3)
-                    r = a;
-            }
-            else if (a == 4)
-                r = 1;
-        }
+            return r;
     }
+    else if (a == 3)
+    {
+        if (b == 1)
+            r = 1;
+        else if (b == 3)
+            r = a;
+    }
+    else if (a == 4)
+        r = 1;
     return r;
 }
 
@@ -3343,35 +3339,33 @@ bool CCCreature::GetSwingResults(int *result, int *wieldMask)
     {
         offType = offRec->result;
     }
-    if (mainType != 0 || offType != 0)
+    const bool anyResult = mainType != 0 || offType != 0;
+    const bool noDeathblow = mainType != 4 && offType != 4;
+    if (anyResult && noDeathblow)
     {
-        _ReadWriteBarrier();
-        if (mainType != 4 && offType != 4)
+        if (mainType == 2)
         {
-            if (mainType == 2)
-            {
-                mainType = 1;
-            }
-            if (offType == 2)
-            {
-                offType = 1;
-            }
-            *wieldMask = 3;
-            if (GetWeaponStyle() == ScriptConst::WEAPONSTYLE_DUAL)
-            {
-                unsigned mask = (offType == 9);
-                mask |= (offType == 3);
-                mask |= (offType == 1);
-                mask += mask;
-                mask |= (mainType == 9);
-                mask |= (mainType == 3);
-                mask |= (mainType == 1);
-                *wieldMask = mask;
-            }
-            int merged = MergeAttackResults(mainType, offType);
-            *result = merged;
-            return true;
+            mainType = 1;
         }
+        if (offType == 2)
+        {
+            offType = 1;
+        }
+        *wieldMask = 3;
+        if (GetWeaponStyle() == ScriptConst::WEAPONSTYLE_DUAL)
+        {
+            unsigned mask = (offType == 9);
+            mask |= (offType == 3);
+            mask |= (offType == 1);
+            mask += mask;
+            mask |= (mainType == 9);
+            mask |= (mainType == 3);
+            mask |= (mainType == 1);
+            *wieldMask = mask;
+        }
+        int merged = MergeAttackResults(mainType, offType);
+        *result = merged;
+        return true;
     }
     return false;
 }
