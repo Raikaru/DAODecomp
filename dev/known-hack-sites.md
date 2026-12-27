@@ -716,8 +716,6 @@ Not explained:
   helper all give the container in eax and the bool in dl (17 bytes).
 - ScriptCommand.cpp `EffectObjectId`'s single use in DescribeGameDefinedStructure 0x00666F10 written as `(*array)[i]`
   (the same inline element access): 6420 bytes against 6412, the frame is 4 bytes smaller than the exe's.
-- ScriptCommand.cpp GetWeaponCombatStat 0x0066A3B0, the `goto check` / `goto end` exits written as returns: 499 bytes
-  against 456 (the push tails are no longer shared).
 - ScriptCommand.cpp `(volatile float &)v` in SETCAMERAZOOM 0x00666790: 123 bytes against 124. The exe pops v after the
   range tests (`fstp st(0)`) and reloads it (`fld [esp]`) in the in-range path; the clamp-then-compute forms tried
   (`if (v <= 0) ... else if (v >= 1)`, `!(v > 0)`, nested `!(v < 1)`, a conditional expression, a by-value clamp
