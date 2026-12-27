@@ -571,8 +571,6 @@ Helpers the exe expands (as plain `inline` each is called out of line):
   2229, the retained count is kept in a stack slot).
 
 Not explained:
-- ObjectNodeBlueprint.cpp UpdateNodeTree 0x00571670, `__assume(first <= last)` before the child count: without it, and
-  with `children.size()` or `InlineSize()`, the first / last registers swap (6 bytes); `Count()` gives 55.
 - ObjectNodeEmitterMesh.cpp Render 0x00583640 / RenderPasses 0x00583960 `goto one` and ObjectNodeEmitterSprite.cpp
   `PercentLifeElapsed` `goto dead`: `age < 0 || (fraction = age * inverseLife) >= 1` gives 772 bytes against 787 and
   1293 against 1299.
