@@ -1205,11 +1205,6 @@ extern const bool kGameObjectArraySuccess;
 
 extern int g_timeBeforeDecay;
 
-static inline unsigned int ReadObjectId(const volatile int &id)
-{
-    return id;
-}
-
 static inline int SecondsToMilliseconds(float seconds)
 {
     return static_cast<int>(seconds * 1000.0);
@@ -8989,10 +8984,12 @@ int CVirtualMachineCommands::OPENINVENTORY(int, int argc)
 
     CCPlaceable *placeable = obj->AsPlaceable();
     if (placeable != 0)
-        placeable->cannotAddItems = (canAdd == 0);
+    {
+        const int &cannotAdd = canAdd == 0;
+        placeable->cannotAddItems = cannotAdd;
+    }
 
-    Messages::Send(&GUI::ShowContainerGUIMessage(ReadObjectId(container), canAdd || false),
-                   g_clientExoApp->GetGUISystem());
+    Messages::Send(&GUI::ShowContainerGUIMessage(container, canAdd != 0), g_clientExoApp->GetGUISystem());
     return 0;
 }
 

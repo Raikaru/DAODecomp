@@ -709,11 +709,6 @@ Helpers the exe expands:
   6392 / 4952 / 5864 bytes against the matching 6412).
 
 Not explained:
-- ScriptCommand.cpp `ReadObjectId(const volatile int &)` and `canAdd || false` in OPENINVENTORY 0x0065FA40: without them
-  the container id is loaded before the `setne` and the bool goes to dl instead of al (`mov ecx,[esp+0xc]; setne al;
-  push eax; push ecx` in the exe); a named message local is 336 bytes.
-  `canAdd != 0`, `canAdd ? true : false`, `!!canAdd`, `(bool)canAdd` and `static_cast<unsigned>(container)` without the
-  helper all give the container in eax and the bool in dl (17 bytes).
 - ScriptCommand.cpp `EffectObjectId`'s single use in DescribeGameDefinedStructure 0x00666F10 written as `(*array)[i]`
   (the same inline element access): 6420 bytes against 6412, the frame is 4 bytes smaller than the exe's.
 - ScriptCommand.cpp GetWeaponCombatStat 0x0066A3B0, the `goto check` / `goto end` exits written as returns: 499 bytes
@@ -1073,6 +1068,8 @@ and StartTheaterLookup 0x00430210 need it).
 
 ## Removed this way (for reference)
 
+- CVirtualMachineCommands::OPENINVENTORY 0x0065FA40 binds `canAdd == 0` to a `const int &` before the placeable's store and
+  passes `container` and `canAdd != 0` as they are. The later register choice then follows the exe.
 - CVirtualMachineCommands::SETCAMERAZOOM 0x00666790 clamps with `v = min(max(v, 0.0f), 1.0f)` and computes the target
   once. The macros give both the pop and the reload in the in-range path.
 - RawInputWin32's current and previous cursor positions each use a default-constructed `std::pair<int, int>` at +0x04
