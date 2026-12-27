@@ -546,21 +546,6 @@ void ModelAnimationTree::DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLine
 
 namespace Animation
 {
-static __forceinline void AppendContribution(ECBase::ECDynArray<ClipContribution> &layers,
-                                             ModelAnimationTree::Entry &entry, const Math::Vector4f &currentScale)
-{
-    float weight = entry.tween.currentWeight;
-    if (weight > 0)
-    {
-        layers.Resize(layers.GetSize() + 1);
-        ClipContribution &out = layers.Back();
-        out.time = entry.GetPlayhead();
-        out.weight = weight;
-        out.track = entry.clipId;
-        memcpy(out.scale, &currentScale.x, sizeof(out.scale));
-    }
-}
-
 static inline ModelAnimation &LoadedClip(ModelAnimationTree::Entry &entry)
 {
     ModelAnimation *clip = entry.Get();
@@ -596,12 +581,30 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
             }
             if (entry.IsValid() && LoadedClip(entry).isAdditive)
             {
-                AppendContribution(*additives, entry, currentScale);
+                float weight = entry.tween.currentWeight;
+                if (weight > 0)
+                {
+                    additives->Resize(additives->GetSize() + 1);
+                    ClipContribution &out = additives->Back();
+                    out.time = entry.GetPlayhead();
+                    out.weight = weight;
+                    out.track = entry.clipId;
+                    memcpy(out.scale, &currentScale.x, sizeof(out.scale));
+                }
                 continue;
             }
             if (entry.IsValid() && LoadedClip(entry).isOverride)
             {
-                AppendContribution(*overrides, entry, currentScale);
+                float weight = entry.tween.currentWeight;
+                if (weight > 0)
+                {
+                    overrides->Resize(overrides->GetSize() + 1);
+                    ClipContribution &out = overrides->Back();
+                    out.time = entry.GetPlayhead();
+                    out.weight = weight;
+                    out.track = entry.clipId;
+                    memcpy(out.scale, &currentScale.x, sizeof(out.scale));
+                }
                 continue;
             }
             const AnimationTree::Node &node = nodes[i];
