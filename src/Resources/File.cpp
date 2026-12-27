@@ -951,19 +951,19 @@ unsigned int Gff4::BlockRef::GetListCount()
 // FUNCTION: 0x004DB2E0
 Gff4::BlockRef *Gff4::BlockRef::GetStructListElement(BlockRef *out, unsigned int index)
 {
+    BlockRef *const &result = out;
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        // Only the final pointer read needs to be volatile for VC8 to preserve the register allocation.
-        Block *const volatile &entry = child;
-        SetStructListRef(out, entry, size * index + 4, TypeWord(offset).ClearStructFlag());
-        return out;
+        Block **const &entry = &child;
+        SetStructListRef(result, *entry, size * index + 4, TypeWord(offset).ClearStructFlag());
+        return result;
     }
-    out->block = 0;
-    out->blockOffset = 0;
-    out->offset = 0;
-    return out;
+    result->block = 0;
+    result->blockOffset = 0;
+    result->offset = 0;
+    return result;
 }
 
 // FUNCTION: 0x004DB360
