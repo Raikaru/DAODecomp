@@ -1171,7 +1171,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
 {
     CCCreature *creature = owner->GetCreature();
     CDataArrays *arrays = subAction->data;
-    CCObject *target = g_clientExoApp->GetObjectById(arrays->GetObject(0));
+    CCObject *const &target = g_clientExoApp->GetObjectById(arrays->GetObject(0));
     if (creature != 0 && creature->IsDead() != 1 && target != 0 &&
         target->CGameObject_data.Get() != creature->CGameObject_data.Get())
     {
@@ -1181,7 +1181,6 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         Math::Vector4f normalCreature;
         Math::Vector4f normalDefault;
         __m128 lhs, rhs;
-        _ReadWriteBarrier();
         const Math::Vector4f &targetPosition = target->position;
         const int type = target->objectType;
         switch (type)
