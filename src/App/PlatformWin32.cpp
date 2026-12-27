@@ -681,8 +681,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             ECInput::Event event(hotkeyWord.MakeKeyboard(hotkeyCode, hotkeyMods), &hotkeyState, 0, 0);
             DeviceStates::Get()->GetRawInputDevice()->SetPendingEvent(event);
         }
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+        return DefWindowProcW(hwnd, msg, wp, lp);
     case WM_KEYDOWN: {
         Console::Console *c = Console::Console::Get();
         switch (wp)
@@ -695,8 +694,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             break;
         }
         self->QueueKeyEvent(wp, lp, true);
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+        return DefWindowProcW(hwnd, msg, wp, lp);
     }
     case WM_KEYUP:
         if (wp == VK_SNAPSHOT)
@@ -710,8 +708,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         }
         else
             self->QueueKeyEvent(wp, lp, false);
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+        return DefWindowProcW(hwnd, msg, wp, lp);
     case WM_SYSKEYUP:
         if (wp == VK_RETURN)
         {
@@ -720,8 +717,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             CommitOptionsMessage m;
             Messages::Send(&m, g_ClientOptions);
         }
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+        return DefWindowProcW(hwnd, msg, wp, lp);
     case WM_CHAR: {
         bool enabled;
         enabled = true;
@@ -747,13 +743,11 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             ECInput::TypedCharacter ch = {LOWORD(wp)};
             DeviceStates::Get()->GetRawInputDevice()->AddTypedCharacter(ch);
         }
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+        return DefWindowProcW(hwnd, msg, wp, lp);
     }
     case WM_DESTROY:
         PostQuitMessage(0);
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+        return DefWindowProcW(hwnd, msg, wp, lp);
     case WM_ACTIVATE:
         if (!wp)
         {
@@ -766,8 +760,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             if (g_ClientOptions && self->fullscreen)
                 self->ClipCursorToWindow();
         }
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+        return DefWindowProcW(hwnd, msg, wp, lp);
     case WM_NCHITTEST: {
         result = DefWindowProcW(hwnd, msg, wp, lp);
         if (result == HTCLIENT && !self->cursorInside)
@@ -796,6 +789,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             UnregisterHotKey(self->mainWindow, 0);
             self->windowActive = false;
         }
+        result = 0;
         break;
     case WM_CREATE:
     case WM_MOVE:
@@ -803,15 +797,16 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
     case WM_SETFOCUS:
         if (self->fullscreen)
             self->ClipCursorToWindow();
+        result = 0;
         break;
     case WM_KILLFOCUS:
         self->UnclipCursor();
+        result = 0;
         break;
     case WM_ERASEBKGND:
         if (EclipseGame::Get()->isInitialized)
             return 0;
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+        return DefWindowProcW(hwnd, msg, wp, lp);
     case WM_MOUSEMOVE: {
         self->lastMousePosition.x = GET_X_LPARAM(lp);
         self->lastMousePosition.y = GET_Y_LPARAM(lp);
@@ -827,15 +822,19 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             clientPoint.y = GET_Y_LPARAM(lp);
             DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(clientPoint);
         }
+        result = 0;
         break;
     }
     case WM_LBUTTONDOWN:
         SetCapture(hwnd);
+        result = 0;
         break;
     case WM_LBUTTONUP:
         ReleaseCapture();
+        result = 0;
         break;
     case WM_MOUSEHOVER:
+        result = 0;
         break;
     case WM_MOUSELEAVE: {
         self->cursorInside = false;
@@ -843,13 +842,15 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         leavePoint.y = -1;
         DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(leavePoint);
         DeviceStates::Get()->GetRawInputDevice()->cursorInside = false;
+        result = 0;
         break;
     }
     case WM_SYSCOMMAND:
         if (wp == SC_KEYMENU)
-            break;
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+            result = 0;
+        else
+            result = DefWindowProcW(hwnd, msg, wp, lp);
+        break;
     case WM_COPYDATA: {
         struct InstallerResult
         {
@@ -863,14 +864,12 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             int error = static_cast<const InstallerResult *>(data->lpData)->error;
             EclipseGame::Get()->GetOnlineFeatures()->HandleContentInstallerComplete(&name, error);
         }
+        result = 0;
         break;
     }
     default:
-        result = DefWindowProcW(hwnd, msg, wp, lp);
-        goto done;
+        return DefWindowProcW(hwnd, msg, wp, lp);
     }
-    result = 0;
-done:
     return result;
 }
 
