@@ -1038,13 +1038,6 @@ void CProjectile::Arrive(Math::Vector4f *position)
     state = 3;
 }
 
-static __forceinline float RemainingDistance(__m128 destination, const Math::Vector4f &position)
-{
-    Vector4f d;
-    d.v = _mm_sub_ps(destination, position.v);
-    return sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
-}
-
 // FUNCTION: 0x007E9170
 void CProjectile::UpdateFlying(float step)
 {
@@ -1173,7 +1166,10 @@ void CProjectile::UpdateFlying(float step)
     }
     bool stopped = travelled < Math::EPSILON;
     ProjectileCache::ProjectileEntry *row = GetProjectileEntry(projectileRow);
-    bool arrived = !row->simulation && RemainingDistance(destV, *pos) < kProjectileArrivalDistance;
+    Vector4f remaining;
+    bool arrived = !row->simulation && (remaining.v = _mm_sub_ps(destV, pos->v),
+                                        sqrtf(remaining.x * remaining.x + remaining.y * remaining.y +
+                                              remaining.z * remaining.z) < kProjectileArrivalDistance);
     if (!stopped && !hit && !arrived)
     {
         Vector4f dirV;

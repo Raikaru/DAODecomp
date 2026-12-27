@@ -741,17 +741,6 @@ static inline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
     return driver->CreateBatch(&streams, vertices, primitiveType, startIndex, elements, 1);
 }
 
-static __forceinline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver *driver,
-                                                        GraphicsStructures::ObjectNodeMeshBlueprint *bp,
-                                                        ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
-                                                        unsigned count, unsigned primitiveType, unsigned baseVertex,
-                                                        unsigned startIndex,
-                                                        GraphicsStructures::VertexElement *elements, unsigned vertices)
-{
-    return driver->CreateIndexedBatch(bp->indexBuffer, &streams, count, primitiveType, baseVertex, startIndex, 0,
-                                      elements, vertices, 1, false);
-}
-
 // FUNCTION: 0x0055B450
 unsigned char GraphicsStructures::ObjectNodeMesh::GetCastRuntimeShadow()
 {
@@ -841,8 +830,13 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
     }
     if (drawBatch)
         Graphics::GetSubmitDriver()->DestroyBatch(drawBatch);
-    drawBatch = BuildIndexedBatch(driver, mesh, streams, chunk->indexCount, chunk->primitiveType, chunk->baseVertex,
-                                  chunk->startIndex, declaration, mesh->vertexCount);
+    const unsigned vertices = mesh->vertexCount;
+    const unsigned startIndex = chunk->startIndex;
+    const unsigned baseVertex = chunk->baseVertex;
+    const unsigned primitiveType = chunk->primitiveType;
+    const unsigned indexCount = chunk->indexCount;
+    drawBatch = driver->CreateIndexedBatch(mesh->indexBuffer, &streams, indexCount, primitiveType, baseVertex,
+                                           startIndex, 0, declaration, vertices, 1, false);
     instanceCount = count;
     if (umbraBlock)
         umbraBlock->object->set(Umbra::Object::Unbounded, true);
@@ -975,8 +969,12 @@ void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(ECBase::ECString *resourceN
             int indexCount = base->indexCount;
             if (indexCount > 0)
             {
-                drawBatch = BuildIndexedBatch(driver, meshBlueprint, streams, indexCount, base->primitiveType,
-                                              base->baseVertex, base->startIndex, elements, meshBlueprint->vertexCount);
+                const unsigned vertices = meshBlueprint->vertexCount;
+                const unsigned startIndex = base->startIndex;
+                const unsigned baseVertex = base->baseVertex;
+                const unsigned primitiveType = base->primitiveType;
+                drawBatch = driver->CreateIndexedBatch(meshBlueprint->indexBuffer, &streams, indexCount, primitiveType,
+                                                       baseVertex, startIndex, 0, elements, vertices, 1, false);
             }
             else
             {
