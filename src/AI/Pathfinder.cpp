@@ -10,6 +10,13 @@
 namespace
 {
 
+inline int MaxInt(int a, int b)
+{
+    if (a > b)
+        return a;
+    return b;
+}
+
 inline int WaypointCount(const Pathfinding::Path *path)
 {
     return path->waypoints.InlineSize();
@@ -969,15 +976,11 @@ Pathfinding::Pathfinder::~Pathfinder()
 int Pathfinding::Pathfinder::Step(const Math::VectorXYZ4f &start, const Math::VectorXYZ4f &goal, Path **holder)
 {
     Path *search = *holder;
-    int smoothingAllowed;
-    volatile int &flag = smoothingAllowed;
-    flag = (*holder)->farGoal == 0;
+    const int smoothingAllowed = (*holder)->farGoal == 0;
     ++search->stepCount;
 
-    int nextIndex = (*holder)->nextIndex;
-    if (search->smoothingStartIndex > nextIndex)
-        nextIndex = search->smoothingStartIndex;
-    search->smoothingStartIndex = nextIndex;
+    const int nextIndex = (*holder)->nextIndex;
+    search->smoothingStartIndex = MaxInt(search->smoothingStartIndex, nextIndex);
 
     if (IsSmoothingDone(search, holder))
         return 1;
@@ -1013,7 +1016,7 @@ int Pathfinding::Pathfinder::Step(const Math::VectorXYZ4f &start, const Math::Ve
 
     if (count % 2 != 0 || search->routeSearchDone)
     {
-        if ((const unsigned int &)flag != 0u)
+        if (smoothingAllowed)
         {
             if (!static_cast<unsigned char>(ShouldCollapseTail(search, holder)))
                 return CornerPass(search, holder);

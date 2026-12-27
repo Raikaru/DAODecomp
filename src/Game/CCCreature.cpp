@@ -2923,12 +2923,10 @@ void CCCreature::ApplyRootMotion(float dt)
             SetXYZ(goalPos, 0.0f, 0.0f, 0.0f);
             SetXYZ(stepPosition, motionPosition.x, motionPosition.y, motionPosition.z);
             stepPosition.w = 1.0f;
-            __declspec(align(16)) Quaternion angles;
             alignment->StepToGoal(dt, &model.position, &model.rotation, &stepPosition,
-                                  &angles.Quaternion::Quaternion(
-                                      Quaternion::FromYawPitchRoll(Vector3::ToAngle(vectors.orientation), 0.0f, 0.0f)),
+                                  &Quaternion::FromYawPitchRoll(Vector3::ToAngle(vectors.orientation), 0.0f, 0.0f),
                                   -1.0f, &goalPos, &goalRot);
-            direction.simd = _mm_load_ps(&Vector3::FromAngle(&angles, Quaternion::Yaw(&goalRot))->x);
+            direction.simd = _mm_load_ps(&Vector3::FromAngle(&Math::Vector4f(), Quaternion::Yaw(&goalRot))->x);
             destination.NormalizedW(goalPos);
         }
         else
@@ -2959,11 +2957,10 @@ void CCCreature::ApplyRootMotion(float dt)
         motionPosition.z = groundHeight;
         SetXYZ(stepPosition, motionPosition.x, motionPosition.y, motionPosition.z);
         stepPosition.w = 1.0f;
-        Quaternion angles;
-        reachedGoal = alignment->StepToGoal(dt, &model.position, &model.rotation, &stepPosition,
-                                            &angles.Quaternion::Quaternion(Quaternion::FromYawPitchRoll(
-                                                Vector3::ToAngle(vectors.orientation), 0.0f, 0.0f)),
-                                            -1.0f, &vectors.adjusted, &adjustedRotation);
+        reachedGoal =
+            alignment->StepToGoal(dt, &model.position, &model.rotation, &stepPosition,
+                                  &Quaternion::FromYawPitchRoll(Vector3::ToAngle(vectors.orientation), 0.0f, 0.0f),
+                                  -1.0f, &vectors.adjusted, &adjustedRotation);
     }
     if (updateModel)
     {
@@ -6327,48 +6324,38 @@ void CCCreature::EnterCombat()
 // FUNCTION: 0x006ABBF0
 void CCCreature::LeaveCombat()
 {
-
     combatData->attackTargetId = -1;
-    bool humanoid = ForScript_IsHumanoid();
-    if (humanoid)
+    if (ForScript_IsHumanoid())
     {
         CCCombatData *cd = combatData;
-        unsigned char flag = cd->templateWeaponsDrawn;
-        _ReadWriteBarrier();
-        if (flag)
+        const unsigned char drawnByTemplate = cd->templateWeaponsDrawn;
+        if (drawnByTemplate)
             return;
         if (cd->WeaponsDrawn() == 1)
         {
             if (movementController.state != 0)
             {
-                if (!(unsigned char)IsAnimationActive(0x65))
-                {
-                    if (!(unsigned char)IsAnimationActive(0x6c))
-                    {
-                        PlayOverlayAnimation(0x6d, 0, 3.0f);
-                        return;
-                    }
-                }
+                const unsigned char &sheathing = IsAnimationActive(0x65);
+                if (!sheathing && !(unsigned char)IsAnimationActive(0x6c))
+                    PlayOverlayAnimation(0x6d, 0, 3.0f);
                 return;
             }
-            else
-            {
-                int minMs = g_weaponSheatheDelayMinMs;
-                int delay = ((minMs <= 0) - 1) & minMs;
-                int range = g_weaponSheatheDelayMaxMs - minMs;
-                if (range > 0)
-                    delay += rand() % range;
-                CDataArrays *arr = new CDataArrays();
-                arr->SetInteger(0, 0);
-                arr->SetInteger(1, delay);
-                QueueNewCommand(0x27, arr, 0, 0, 0, 0, 0);
-                return;
-            }
+            int minMs = g_weaponSheatheDelayMinMs;
+            int delay = (minMs <= 0 ? 0 : -1) & minMs;
+            int span = g_weaponSheatheDelayMaxMs - minMs;
+            if (span > 0)
+                delay += rand() % span;
+            CDataArrays *arr = new CDataArrays();
+            arr->SetInteger(0, 0);
+            arr->SetInteger(1, delay);
+            QueueNewCommand(0x27, arr, 0, 0, 0, 0, 0);
+            return;
         }
     }
     else
     {
-        if (GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_INVALID)
+        int type = GetCurrentCommandType();
+        if (type == ScriptConst::COMMAND_TYPE_INVALID)
         {
             CDataArrays *arr = new CDataArrays();
             arr->SetInteger(0, 0x65);
@@ -6556,7 +6543,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
             UpdateMeleeRingCentre(i);
     }
     MeleeRing *ring = meleeRings.At(index);
-    bool refresh = ring->claimants.GetSize() > 0 || static_cast<MeleeRing *volatile &>(ring)->updateAlways;
+    bool refresh = ring->claimants.GetSize() > 0 || ring->updateAlways;
     if (refresh)
     {
         float facing = Vector3::SignedAngleBetween(&orientation.x, &Vector3::UnitY()->x);
@@ -6585,7 +6572,8 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
             Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
             float radius = meleeRings.At(index)->radius;
             int area = areaId;
-            if (!world->CircleClear(area, &geometry.centre, radius, false, false))
+            const bool &clear = world->CircleClear(area, &geometry.centre, radius, false, false);
+            if (!clear)
             {
                 SetXYZ(endpoints.low, 0.0f, 0.0f, 0.0f);
                 SetXYZ(endpoints.high, 0.0f, 0.0f, 0.0f);
@@ -8502,13 +8490,13 @@ ItemMove CCCreature::TakeItemsByTag(ECBase::ECString *tag, int n)
 typedef SmartData::Attribute<int> ItemProperty;
 
 // FUNCTION: 0x006B3540
-void CCCreature::ForScript_RemoveItemProperty(CCItem *self, unsigned int propertyId)
+void CCCreature::ForScript_RemoveItemProperty(CCItem *item, unsigned int propertyId)
 {
-    CCItem *item = self;
-    ECBase::ECDynArray<ItemProperty> properties(*item->properties.GetValueAddress());
+    const ECBase::ECDynArray<ItemProperty> &current = *item->properties.GetValueAddress();
+    ECBase::ECDynArray<ItemProperty> properties(current);
     int index;
     {
-        ItemProperty property(*(int *)&(self = (CCItem *)propertyId));
+        ItemProperty property(propertyId);
         index = properties.IndexOf(property);
     }
     if (index != -1)

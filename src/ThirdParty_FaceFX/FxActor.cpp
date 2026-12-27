@@ -42,12 +42,7 @@ template <> void FxArray<FxAnimGroup>::Remove(unsigned int index)
 // FUNCTION: 0x00A0A1A0
 void FxAnimGroupNode::CopyConstruct(FxAnimGroupNode *dest, const FxAnimGroupNode &source)
 {
-    new (&dest->group) FxAnimGroup(source.group);
-    if (dest)
-    {
-        dest->next = source.next;
-        dest->prev = source.prev;
-    }
+    new (dest) FxAnimGroupNode(source);
 }
 
 // FUNCTION: 0x00A0A210
