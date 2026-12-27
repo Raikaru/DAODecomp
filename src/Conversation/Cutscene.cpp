@@ -104,11 +104,6 @@ typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
 
 namespace
 {
-static inline float RoundFloat(volatile float x)
-{
-    return x;
-}
-
 static inline float MaxHeight(float a, float b)
 {
     if (b > a)
@@ -2109,7 +2104,8 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
         if (!realignSkipsToleranceTest && !realigned)
         {
             float d = Math::VectorUA4f::Dot4(&third->x, &lk->eyeOffsetRotation.x);
-            double absd = RoundFloat(fabs(d));
+            const float &magnitude = static_cast<float>(fabs(d));
+            const double &absd = magnitude;
             float half = s_toleranceDegrees * 0.017453279346227646 * 0.5;
             float c = cos(static_cast<double>(half));
             if (c < absd)

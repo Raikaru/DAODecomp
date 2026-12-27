@@ -875,7 +875,8 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
     if (filter >= static_cast<int>(filters->InlineSize()))
         return;
     ShotFilter predicate = (*filters)[filter]->filter;
-    ShotFilter volatile savedPredicate = predicate;
+    const ShotFilter savedPredicate = predicate;
+    const ShotFilter *const &saved = &savedPredicate;
     if (!predicate)
         return;
     unsigned int i = 0;
@@ -890,7 +891,7 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
             shot->display.Set(fn(shot));
             shot->selected.Set(false);
             screenshots = savedScreenshots;
-            predicate = savedPredicate;
+            predicate = *saved;
         }
     }
     selectedScreenshotCount = 0;

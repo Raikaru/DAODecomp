@@ -341,7 +341,7 @@ inline void Equipment::OnItemRemoved(ItemMove *move)
 }
 
 // FUNCTION: 0x00797EC0
-inline ItemLocationKey Equipment::FindLocationFor(CCItem *volatile item)
+inline ItemLocationKey Equipment::FindLocationFor(CCItem *item)
 {
     ItemLocationKey key((UninitializedItemLocationKey()));
     unsigned weaponSet;
@@ -349,6 +349,7 @@ inline ItemLocationKey Equipment::FindLocationFor(CCItem *volatile item)
     bool found = false;
     if (owner)
     {
+        CCItem *const *const &candidate = &item;
         slot = 0;
         while (!found && slot < slots.slots.entries.size())
         {
@@ -358,7 +359,7 @@ inline ItemLocationKey Equipment::FindLocationFor(CCItem *volatile item)
                 if (slot == ScriptConst::INVENTORY_SLOT_MAIN && equippedItem->IsTwoHanded())
                     ++slot;
             }
-            else if (owner->CanEquipItemInSlot(item, slot, 0))
+            else if (owner->CanEquipItemInSlot(*candidate, slot, 0))
             {
                 found = true;
                 continue;
