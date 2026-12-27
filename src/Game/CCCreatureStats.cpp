@@ -1584,11 +1584,9 @@ void CCCreatureStats::UpdateQuickbarUsable()
         }
     }
     RefreshQuickslotUsable(0);
-    Map<int, QuickslotEntry *> &bar = ActiveQuickbar(*creatureAbilities);
-    _ReadWriteBarrier();
-    unsigned int last = bar.entries.size() - 1;
-    _ReadWriteBarrier();
-    if (quickbarCursor >= last)
+    Map<int, QuickslotEntry *> *const &bar = &ActiveQuickbar(*creatureAbilities);
+    const unsigned int &count = bar->entries.size();
+    if (quickbarCursor >= count - 1)
     {
         PublishQuickslotReasons();
         quickbarCursor = 0;
