@@ -808,17 +808,17 @@ static inline float SplatPercentLifeElapsed(const GraphicsStructures::Splat &par
     double fraction;
     if (particle.inverseLife == -1.0f)
         return 0.0f;
-    if (particle.age < 0.0f)
-        goto expired;
 
-    float elapsed = particle.age;
-    fraction = elapsed * particle.inverseLife;
-    if (fraction >= 1.0f)
-        goto expired;
+    bool expired = particle.age < 0.0f;
+    if (!expired)
+    {
+        float elapsed = particle.age;
+        fraction = elapsed * particle.inverseLife;
+        expired = fraction >= 1.0f;
+    }
+    if (expired)
+        return 1.0f;
     return fraction;
-
-expired:
-    return 1.0f;
 }
 
 // FUNCTION: 0x00540090
