@@ -386,27 +386,20 @@ static inline void SetStandardVertex(ParticleVertexStandard *v, const Vector3f &
 // A particle's age as a fraction of its life: 0 for one that never dies, 1 for a dead one.
 static inline float PercentLifeElapsed(const SpriteParticle &particle)
 {
-    const float zero = 0.0f;
-    float r;
+    double fraction;
     if (particle.inverseLife == -1.0f)
-        r = zero;
-    else
+        return 0.0f;
+
+    bool expired = particle.age < 0.0f;
+    if (!expired)
     {
-        float elapsed;
-        double fraction;
-        if (particle.age < zero)
-            goto dead;
-        elapsed = particle.age;
+        float elapsed = particle.age;
         fraction = elapsed * particle.inverseLife;
-        if (fraction >= 1.0f)
-        {
-        dead:
-            r = 1.0f;
-        }
-        else
-            r = static_cast<float>(fraction);
+        expired = fraction >= 1.0f;
     }
-    return r;
+    if (expired)
+        return 1.0f;
+    return fraction;
 }
 
 // What a particle that has hit the world puts in its vertices' fourth texture coordinate (the physics particles only).
