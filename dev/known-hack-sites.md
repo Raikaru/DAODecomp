@@ -317,8 +317,6 @@ Not explained:
 - SlotItemLocation.cpp GetItemAtLocation 0x007F5170, `_ReadBarrier`: the exe loads the size first and compares the slot
   from memory (`cmp [eax],edx`). `count > location.slot` loads the size first but compares the other way round; a
   size local with `<`, with an early return, through `GetItemCount()` and a one-expression form give 34 to 43 bytes.
-- AtmosphereSky.cpp Recompute 0x0055BFA0, `volatile layout`: the exe loads the parameter into edi before the `dirty`
-  branch. A single assignment before the branch and a guard `if (!dirty && ...) return;` both sink the load.
 - CProjectile.cpp UpdateFlying 0x007E9170, `RemainingDistance`: written out in the `&&` expression with a local or with
   `Length(_mm_sub_ps(...))` the frame layout moves (207 bytes, 49 bytes smaller); one call site, kept as the helper.
 - MeleeRing.cpp Claim 0x007CC2B0, `volatile iteration`: written as a plain `++step` with the loop test on `step`, 559 bytes
