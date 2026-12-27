@@ -5214,14 +5214,12 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
     if (!resolved)
     {
         CutscenePlayer *player = actor->player;
-        _ReadBarrier();
-        Stage &stage = player->stage;
-        if (stage.IsValid())
+        if (player->stage.IsValid())
         {
             Math::Vector4f &position = placedPosition;
             Quaternion &orientation = placedOrientation;
             __m128 targetPosition;
-            if (stage.GetPlacePose(&placeTag, &position, &orientation) && !lookAtTag.empty())
+            if (player->stage.GetPlacePose(&placeTag, &position, &orientation) && !lookAtTag.empty())
             {
                 bool gotTarget = false;
                 {
