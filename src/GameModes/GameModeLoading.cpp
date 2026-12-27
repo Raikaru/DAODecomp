@@ -1582,7 +1582,8 @@ void GameModeLoading::UpdateGameLoad()
         }
         else
         {
-            goto resetStep;
+            s->SetGameLoadStep(GameLoadIdle);
+            return;
         }
         break;
     }
@@ -1595,16 +1596,11 @@ void GameModeLoading::UpdateGameLoad()
             {
                 s->SetGameLoadStep(GameLoadRestoreParty);
             }
+            break;
         }
-        else
-        {
-            goto resetStep;
-        }
-        break;
-    }
-    resetStep:
         s->SetGameLoadStep(GameLoadIdle);
         break;
+    }
     case GameLoadRestoreParty:
         if (s->loadedFromSave)
         {
