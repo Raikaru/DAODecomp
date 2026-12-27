@@ -319,8 +319,6 @@ Not explained:
   size local with `<`, with an early return, through `GetItemCount()` and a one-expression form give 34 to 43 bytes.
 - AtmosphereSky.cpp Recompute 0x0055BFA0, `volatile layout`: the exe loads the parameter into edi before the `dirty`
   branch. A single assignment before the branch and a guard `if (!dirty && ...) return;` both sink the load.
-- CProjectile.cpp UpdateFlying 0x007E9170, `RemainingDistance`: written out in the `&&` expression with a local or with
-  `Length(_mm_sub_ps(...))` the frame layout moves (207 bytes, 49 bytes smaller); one call site, kept as the helper.
 - MeleeRing.cpp Claim 0x007CC2B0, `volatile iteration`: written as a plain `++step` with the loop test on `step`, 559 bytes
   against 562. PlacesCoveredBy 0x007CC730, `volatile circleCenter` alias: the plain `point` is 325 bytes against 313.
   MarkPerceivedBody 0x007CC870, the `scaled` struct: two plain float locals change the frame (617 bytes).
@@ -561,8 +559,7 @@ Helpers the exe expands (as plain `inline` each is called out of line):
 - include/Renderer/SubmissionQueue.h `__forceinline AddAllItems`: as a plain in-class member the derived `AddAll`
   bodies (folded with 0x004696D0) become a 5-byte jump.
 - ObjectBlueprint.cpp `SetDefaultObjectName` (Instantiate 0x00568590, InstantiateAsCrust 0x00567F80),
-  ObjectNodeEmitterSpriteLinked.cpp `ScaleAxis` (Fill 0x005850E0), ObjectNodeVFXMesh.cpp `BuildIndexedBatch`
-  (ReplaceMesh 0x0055BC10, 876 bytes against 908), ObjectNodeWeapontrail.cpp `TransformPoint` and `BuildTrailGeometry`
+  ObjectNodeEmitterSpriteLinked.cpp `ScaleAxis` (Fill 0x005850E0), ObjectNodeWeapontrail.cpp `TransformPoint` and `BuildTrailGeometry`
   (UpdateTrail 0x005B0F60, Instantiate 0x005B1A60), PerspectiveCamera.cpp `transform` (GetFrustumCorners 0x00A25C00,
   866 against 996).
 - Single call sites written in place: ObjectNodeEmitterSprite.cpp `PackParticleColor` (FillQuadsStandardVertex
