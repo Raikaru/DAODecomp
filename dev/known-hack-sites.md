@@ -903,9 +903,8 @@ Shared header or class:
 Helpers the exe expands:
 - CCArea.cpp `__forceinline LoadPathfindGrid` (one call site, in LoadPathfindExport 0x0067D6F0; plain `static inline`: 271 bytes
   against 351; the body in place with `resource->GetName().c_str()` in the call: 353, with the two `Get()` locals first: 351 with
-  75 differing bytes (the exe forms the name first, then both `Get()` calls); a named `ECString` for the name: 377), `MakeSideVector` (one
-  call site, in Combat::LineOfSight 0x0067C750; in place 499 bytes against 503, the exe reloads `n` after the `dir` stores because
-  the helper's parameters are references), `CopyHitPoint`, `CopyHitNormal`, `WriteObjectList`,
+  75 differing bytes (the exe forms the name first, then both `Get()` calls); a named `ECString` for the name: 377),
+  `CopyHitPoint`, `CopyHitNormal`, `WriteObjectList`,
   `LoadTrigger`, `Query::Visit`: plain `inline` is not expanded (the callers shrink by 25 to 930 bytes); calling
   SpatialQueryNode directly instead of Query::Visit gives 507 against 461.
   All six `static __forceinline` helpers made plain `static inline` together: LineOfSight 0x0067C3F0 291 bytes against
