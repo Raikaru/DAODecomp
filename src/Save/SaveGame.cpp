@@ -74,17 +74,6 @@ static __forceinline int StoryPropertyValue(CreatureProperties &properties, unsi
     return static_cast<int>(value);
 }
 
-static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned> &storedIds)
-{
-    for (unsigned i = 0; i < storedIds.size(); ++i)
-    {
-        unsigned id = item->CGameObject_data.Get();
-        if (id == storedIds[i])
-            return true;
-    }
-    return false;
-}
-
 namespace ECFileAccess
 {
 bool __cdecl CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
@@ -1491,10 +1480,22 @@ void SaveGame::RecordStorySoFarLevelUp()
             continue;
         CCItem *item = IteratorCurrent(it);
         unsigned slot = it.GetLocation().slot;
-        if ((slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
-             slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO) &&
-            IsStoredItem(item, storedIds))
-            continue;
+        if (slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
+            slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO)
+        {
+            bool stored = false;
+            for (unsigned i = 0; i < storedIds.size(); ++i)
+            {
+                unsigned id = item->CGameObject_data.Get();
+                if (id == storedIds[i])
+                {
+                    stored = true;
+                    break;
+                }
+            }
+            if (stored)
+                continue;
+        }
         BlockRef savedItem = AppendEntry(equipmentList);
         savedItem.SetUInt32(Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, it.GetLocation().slot);
         SetText(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentResRef, item->tagText.ToNarrow().c_str());
