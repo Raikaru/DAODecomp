@@ -4135,6 +4135,7 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
             current = member;
             currentFound = memberFound;
         }
+        bool memberSeparator = false;
         if (delim == onlySlashesDelim)
         {
             if (sep == ':')
@@ -4142,20 +4143,19 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
                 delim = parser.SetDelimiters(regularDelim);
                 if (pparams->ppLastTarget && current.IsCharacter())
                     *pparams->ppLastTarget = current.ToASCharacter(this);
-                goto next_token;
+                memberSeparator = true;
             }
         }
         else if (sep == '.')
         {
             if (pparams->ppLastTarget && current.IsCharacter())
                 *pparams->ppLastTarget = current.ToASCharacter(this);
-            goto next_token;
+            memberSeparator = true;
         }
-        if (sep == '/')
+        if (!memberSeparator && sep == '/')
         {
             delim = parser.SetDelimiters(onlySlashesDelim);
         }
-    next_token:
         first_token = false;
     }
     if (pparams->ppLastTarget && current.IsCharacter())

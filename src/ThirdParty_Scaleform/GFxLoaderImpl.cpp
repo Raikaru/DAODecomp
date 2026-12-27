@@ -444,6 +444,7 @@ GFxMovieDefImpl *GFxLoaderImpl::BindMovieAndWait(GFxMovieDefImpl *movie, GFxMovi
     if (process && ((flags & GFxLoader::LoadWaitCompletion) || !states->SubmitBackgroundTask(process)))
         process->Execute();
 
+    bool bound = true;
     for (LoadStackItem *entry = stack; entry; entry = entry->pNext)
     {
         if (entry->pDefImpl != movie)
@@ -465,24 +466,23 @@ GFxMovieDefImpl *GFxLoaderImpl::BindMovieAndWait(GFxMovieDefImpl *movie, GFxMovi
             trace += line;
             states->GetLog()->LogError("Error: Recursive import detected. Import stack:\n%s", trace.ToCStr());
         }
-        goto failure;
+        bound = false;
+        break;
     }
 
-    if (flags & GFxLoader::LoadWaitCompletion)
+    if (bound)
     {
-        if (movie->WaitForBindStateFlags(GFxMovieDefImpl::BSF_LastFrameLoaded))
-            goto success;
-        goto failure;
+        if (flags & GFxLoader::LoadWaitCompletion)
+            bound = movie->WaitForBindStateFlags(GFxMovieDefImpl::BSF_LastFrameLoaded);
+        else if (flags & GFxLoader::LoadWaitFrame1)
+            bound = movie->WaitForBindStateFlags(GFxMovieDefImpl::BSF_Frame1Loaded);
     }
-    if ((flags & GFxLoader::LoadWaitFrame1) && !movie->WaitForBindStateFlags(GFxMovieDefImpl::BSF_Frame1Loaded))
-        goto failure;
-
-success:
+    if (!bound)
+    {
+        movie->Release();
+        return 0;
+    }
     return movie;
-
-failure:
-    movie->Release();
-    return 0;
 }
 
 // FUNCTION: 0x00913810

@@ -1108,6 +1108,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
 
     const GFxMouseState *ms = movie->GetMouseState(MouseIndex(id));
     GPtr<GFxASCharacter> topMost = ms->GetTopmostEntity();
+    bool outside = false;
     if (topMost.GetPtr() != this)
     {
         if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
@@ -1117,96 +1118,97 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
         }
         GFxTextEditorKit *editor = pDocument->GetEditorKit();
         if (!editor || !editor->IsMouseCaptured())
-            goto end;
+            outside = true;
     }
 
-    if (!GetVisible())
+    if (!outside && !GetVisible())
         return;
 
-    switch (id.Id)
+    if (!outside)
     {
-    case GFxEventId::Event_MouseUp: {
-        if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
+        switch (id.Id)
         {
-            const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
-            GRange range;
-            if (IsUrlUnderMouseCursor(MouseIndex(id), 0, &range) && pCSS && pCSS->pASStyleSheet &&
-                !(s->GetButtonsState() & GFxMovieRoot::MouseButton_Left))
-                ApplyLinkStyle(Deactivate, MouseIndex(id), &range);
-            ApplyLinkStyle(Deactivate, MouseIndex(id), 0);
-        }
-        if (pDocument->GetEditorKit())
-        {
-            const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
-            GPointF p;
-            Matrix m = GetWorldMatrix();
-            m.TransformByInverse(&p, s->GetLastPosition());
-            pDocument->GetEditorKit()->OnMouseUp(p.x, p.y, s->GetButtonsState());
-        }
-        break;
-    }
-    case GFxEventId::Event_MouseDown: {
-        if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
-        {
-            const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
-            GRange range;
-            if (IsUrlUnderMouseCursor(MouseIndex(id), 0, &range) && pCSS && pCSS->pASStyleSheet &&
-                (s->GetButtonsState() & GFxMovieRoot::MouseButton_Left))
-                ApplyLinkStyle(Activate, MouseIndex(id), &range);
-        }
-        if (pDocument->GetEditorKit())
-        {
-            const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
-            GPointF p;
-            Matrix m = GetWorldMatrix();
-            m.TransformByInverse(&p, s->GetLastPosition());
-            pDocument->GetEditorKit()->OnMouseDown(p.x, p.y, s->GetButtonsState());
-        }
-        break;
-    }
-    case GFxEventId::Event_MouseMove: {
-        const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
-        if (pDocument->GetEditorKit())
-        {
-            GPointF p;
-            Matrix m = GetWorldMatrix();
-            m.TransformByInverse(&p, s->GetLastPosition());
-            pDocument->GetEditorKit()->OnMouseMove(p.x, p.y);
-        }
-        if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
-        {
-            GRange range;
-            const bool overLink = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
-            if (overLink)
-                ApplyLinkStyle((s->GetButtonsState() & GFxMovieRoot::MouseButton_Left) ? Activate : Hover,
-                               MouseIndex(id), &range);
-            else
+        case GFxEventId::Event_MouseUp: {
+            if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
             {
+                const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
+                GRange range;
+                if (IsUrlUnderMouseCursor(MouseIndex(id), 0, &range) && pCSS && pCSS->pASStyleSheet &&
+                    !(s->GetButtonsState() & GFxMovieRoot::MouseButton_Left))
+                    ApplyLinkStyle(Deactivate, MouseIndex(id), &range);
                 ApplyLinkStyle(Deactivate, MouseIndex(id), 0);
-                ApplyLinkStyle(Leave, MouseIndex(id), 0);
             }
-            SetHandCursor(overLink);
-            const UInt cursorType = GetCursorType();
-            movie->ChangeMouseCursorType(MouseIndex(id), cursorType);
+            if (pDocument->GetEditorKit())
+            {
+                const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
+                GPointF p;
+                Matrix m = GetWorldMatrix();
+                m.TransformByInverse(&p, s->GetLastPosition());
+                pDocument->GetEditorKit()->OnMouseUp(p.x, p.y, s->GetButtonsState());
+            }
+            break;
         }
-        else if (IsHtml() && pDocument->MayHaveUrl())
-        {
-            SetHandCursor(IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, 0));
-            const UInt cursorType = GetCursorType();
-            movie->ChangeMouseCursorType(MouseIndex(id), cursorType);
+        case GFxEventId::Event_MouseDown: {
+            if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
+            {
+                const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
+                GRange range;
+                if (IsUrlUnderMouseCursor(MouseIndex(id), 0, &range) && pCSS && pCSS->pASStyleSheet &&
+                    (s->GetButtonsState() & GFxMovieRoot::MouseButton_Left))
+                    ApplyLinkStyle(Activate, MouseIndex(id), &range);
+            }
+            if (pDocument->GetEditorKit())
+            {
+                const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
+                GPointF p;
+                Matrix m = GetWorldMatrix();
+                m.TransformByInverse(&p, s->GetLastPosition());
+                pDocument->GetEditorKit()->OnMouseDown(p.x, p.y, s->GetButtonsState());
+            }
+            break;
         }
-        else if (IsHandCursor())
-        {
-            ApplyLinkStyle(Leave, MouseIndex(id), 0);
-            Flags &= ~Flags_HandCursor;
-            const UInt cursorType = GetCursorType();
-            movie->ChangeMouseCursorType(MouseIndex(id), cursorType);
+        case GFxEventId::Event_MouseMove: {
+            const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
+            if (pDocument->GetEditorKit())
+            {
+                GPointF p;
+                Matrix m = GetWorldMatrix();
+                m.TransformByInverse(&p, s->GetLastPosition());
+                pDocument->GetEditorKit()->OnMouseMove(p.x, p.y);
+            }
+            if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
+            {
+                GRange range;
+                const bool overLink = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
+                if (overLink)
+                    ApplyLinkStyle((s->GetButtonsState() & GFxMovieRoot::MouseButton_Left) ? Activate : Hover,
+                                   MouseIndex(id), &range);
+                else
+                {
+                    ApplyLinkStyle(Deactivate, MouseIndex(id), 0);
+                    ApplyLinkStyle(Leave, MouseIndex(id), 0);
+                }
+                SetHandCursor(overLink);
+                const UInt cursorType = GetCursorType();
+                movie->ChangeMouseCursorType(MouseIndex(id), cursorType);
+            }
+            else if (IsHtml() && pDocument->MayHaveUrl())
+            {
+                SetHandCursor(IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, 0));
+                const UInt cursorType = GetCursorType();
+                movie->ChangeMouseCursorType(MouseIndex(id), cursorType);
+            }
+            else if (IsHandCursor())
+            {
+                ApplyLinkStyle(Leave, MouseIndex(id), 0);
+                Flags &= ~Flags_HandCursor;
+                const UInt cursorType = GetCursorType();
+                movie->ChangeMouseCursorType(MouseIndex(id), cursorType);
+            }
+            break;
         }
-        break;
+        }
     }
-    }
-
-end:
     GFxASCharacter::PropagateMouseEvent(id);
 }
 
@@ -1587,64 +1589,71 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
 
             pDocument->DisableSoftShadow();
 
-        reset:
-            pShadow->ShadowOffsets.clear();
-            pShadow->TextOffsets.clear();
-
-            const char *pVar = strPtrVar;
-            GTL::garray<GPointF> *offsetsVar = 0;
-            while (*pVar)
+            bool parsed = false;
+            while (!parsed)
             {
-                if (*pVar == 's' || *pVar == 'S')
+                pShadow->ShadowOffsets.clear();
+                pShadow->TextOffsets.clear();
+
+                const char *pVar = strPtrVar;
+                GTL::garray<GPointF> *offsetsVar = 0;
+                bool valid = true;
+                while (valid && *pVar)
                 {
-                    offsetsVar = &pShadow->ShadowOffsets;
-                    pVar++;
-                }
-                else if (*pVar == 't' || *pVar == 'T')
-                {
-                    offsetsVar = &pShadow->TextOffsets;
-                    pVar++;
-                }
-                else if (*pVar == '{' && offsetsVar)
-                {
-                    char pnVar[24];
-                    pVar++;
-                    const char *qVar = pVar;
-                    while (*qVar && *qVar != ',')
+                    if (*pVar == 's' || *pVar == 'S')
+                    {
+                        offsetsVar = &pShadow->ShadowOffsets;
+                        pVar++;
+                    }
+                    else if (*pVar == 't' || *pVar == 'T')
+                    {
+                        offsetsVar = &pShadow->TextOffsets;
+                        pVar++;
+                    }
+                    else if (*pVar == '{' && offsetsVar)
+                    {
+                        char pnVar[24];
+                        pVar++;
+                        const char *qVar = pVar;
+                        while (*qVar && *qVar != ',')
+                            qVar++;
+                        if (!*qVar || qVar - pVar > 23)
+                        {
+                            strPtrVar = pShadow->ShadowStyleStr.ToCStr();
+                            valid = false;
+                            continue;
+                        }
+                        memcpy(pnVar, pVar, qVar - pVar);
+                        pnVar[qVar - pVar] = 0;
+                        Float xVar = Float(GASValue(envArg->CreateString(pnVar)).ToNumber(envArg) * 20.0);
                         qVar++;
-                    if (!*qVar || qVar - pVar > 23)
+                        pVar = qVar;
+
+                        while (*qVar && *qVar != '}')
+                            qVar++;
+                        if (!*qVar || qVar - pVar > 23)
+                        {
+                            strPtrVar = pShadow->ShadowStyleStr.ToCStr();
+                            valid = false;
+                            continue;
+                        }
+                        memcpy(pnVar, pVar, qVar - pVar);
+                        pnVar[qVar - pVar] = 0;
+                        Float yVar = Float(GASValue(envArg->CreateString(pnVar)).ToNumber(envArg) * 20.0);
+                        qVar++;
+                        pVar = qVar;
+
+                        offsetsVar->push_back(GPointF(xVar, yVar));
+                    }
+                    else
                     {
                         strPtrVar = pShadow->ShadowStyleStr.ToCStr();
-                        goto reset;
+                        valid = false;
                     }
-                    memcpy(pnVar, pVar, qVar - pVar);
-                    pnVar[qVar - pVar] = 0;
-                    Float xVar = Float(GASValue(envArg->CreateString(pnVar)).ToNumber(envArg) * 20.0);
-                    qVar++;
-                    pVar = qVar;
-
-                    while (*qVar && *qVar != '}')
-                        qVar++;
-                    if (!*qVar || qVar - pVar > 23)
-                    {
-                        strPtrVar = pShadow->ShadowStyleStr.ToCStr();
-                        goto reset;
-                    }
-                    memcpy(pnVar, pVar, qVar - pVar);
-                    pnVar[qVar - pVar] = 0;
-                    Float yVar = Float(GASValue(envArg->CreateString(pnVar)).ToNumber(envArg) * 20.0);
-                    qVar++;
-                    pVar = qVar;
-
-                    offsetsVar->push_back(GPointF(xVar, yVar));
                 }
-                else
-                {
-                    strPtrVar = pShadow->ShadowStyleStr.ToCStr();
-                    goto reset;
-                }
+
+                parsed = valid;
             }
-
             if (*strPtrVar)
                 pShadow->ShadowStyleStr = envArg->CreateString(strPtrVar);
             return true;

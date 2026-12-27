@@ -1149,6 +1149,7 @@ bool GFxMovieDataDef::TranslateFrameString(const GFxStringHash<UInt> &namedFrame
     if (translateNumbersArg)
     {
 
+        bool isNumberVar = true;
         bool digitFoundVar = 0;
         int iVar;
 
@@ -1168,20 +1169,22 @@ bool GFxMovieDataDef::TranslateFrameString(const GFxStringHash<UInt> &namedFrame
             if (chVar == ' ' || chVar == '\t')
                 continue;
 
-            goto translate_frame_label;
+            isNumberVar = false;
+            break;
         }
 
-        char *tailVar = 0;
-        UInt numberVar = UInt(strtod(labelArg, &tailVar));
+        if (isNumberVar)
+        {
+            char *tailVar = 0;
+            UInt numberVar = UInt(strtod(labelArg, &tailVar));
 
-        if (tailVar == labelArg || *tailVar != 0)
-            return 0;
+            if (tailVar == labelArg || *tailVar != 0)
+                return 0;
 
-        *frameNumberArg = numberVar - 1;
-        return 1;
+            *frameNumberArg = numberVar - 1;
+            return 1;
+        }
     }
-
-translate_frame_label:
 
     return namedFramesArg.get_CaseInsensitive(GFxString(labelArg), frameNumberArg);
 }
