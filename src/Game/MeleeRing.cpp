@@ -622,7 +622,8 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
         int direction = 1;
         unsigned int step = 0;
         int index;
-        volatile unsigned int iteration;
+        unsigned int iteration;
+        const unsigned int *const &completed = &iteration;
         do
         {
             iteration = ++step;
@@ -648,7 +649,7 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
                 return true;
             }
             direction = -direction;
-        } while ((step = iteration) <= places.count);
+        } while ((step = *completed) <= places.count);
     }
     return false;
 }
