@@ -521,12 +521,13 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
     else
     {
         result = true;
-        goto done;
     }
-    result = IsSphereReachable(&center, radius);
-    if (merge && result)
-        volume.Merge(&minv, &maxv);
-done:
+    if (kind == 1 || kind == 11)
+    {
+        result = IsSphereReachable(&center, radius);
+        if (merge && result)
+            volume.Merge(&minv, &maxv);
+    }
     return result;
 }
 

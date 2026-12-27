@@ -348,17 +348,10 @@ Not explained:
 - CCObject.cpp GetOffscreenIndicatorPosition 0x006960C0, `ICamera *__restrict camera`: 15 bytes differ without it.
   The exe loads the camera's vtable slot (`mov edx,[edi]; mov edx,[edx+0x48]`) before it stores `world.z` (whose
   address goes to ProjectToScreenInt); without the qualifier the store comes first.
-- CCObject.cpp OnAnimEventAnimationDone 0x00696C50, `goto fade` from the two animation-state tests: the exe places the
-  fade return right after the second test (the first test jumps to it, the second falls into it). One `||` condition
-  with the return in its block, and the inverted condition with the main path in the block and the return after it,
-  both put the fade return at the end (119 bytes differ).
 - CCParty.cpp MoveGroupTo 0x006389F0, `CCCreature *__restrict orient`: 11 bytes differ without it.
   The exe loads `orientation.y` before it stores the normalized `direction` (address-taken by Normalized); without
   the qualifier the store comes first. The same kind as the camera above, ThreatTable and CContent_FMOD: a load
   through an object pointer scheduled ahead of a store to an address-taken local.
-- EffectsManager.cpp EffectsManager::AddEffect 0x007A1920, `goto add`: `if (invalid == 0) { if (ApplyEffect(..) == 1)
-  SetInvalidWord(1); } else if (invalid == 1) SetInvalidWord(1);` swaps ebx / esi / edi and loads the list before
-  the effect (23 bytes); the condition as one `?:` expression: 270 bytes against 256.
 - Journal.cpp WriteToSave 0x006ED770 and ReadFromSave 0x006F7290, `const Gff4::BlockRef *__restrict source` (three
   sites): the exe loads all three words of the returned BlockRef before storing the first. Without `__restrict`, and
   with `elem = *list.GetStructListElement(&tmp, i)` written directly, the loads and stores interleave (17 bytes in
@@ -551,9 +544,6 @@ Not explained:
 - Graphics_ProvideMatrixParameter.cpp ProvideRemoteMaterialParams 0x004F8F50, `alpha` placed with `new` in the
   `renderContext` argument's slot: a plain local, declared first, last or between the other two floats, gets its own
   slot (frame 0x28 against 0x24; 41 to 106 bytes).
-- Graphics_ProvideMatrixParameter.cpp ProvideTextureParameter 0x004F8CE0 and IGenericMeshFrustumCuller.cpp
-  CShadowCasterCuller::TestNode 0x00A24E80, `goto`: a `return` in place of each `goto` changes both (227 bytes against
-  162; 732 against 715).
 
 Helpers the exe expands (as plain `inline` each is called out of line):
 - RenderCommandProcessorTask.cpp `template <class T> __forceinline Read` (PlayCommand 0x00A1EDA0, 3008 bytes against
