@@ -871,8 +871,6 @@ Not explained:
   bytes against 26.
   A plain parameter (same body, one expression, a named `Method` local, a named adjusted receiver): 26 bytes with 17
   differing; the exe loads both arguments before it forms the receiver.
-- TagArchive.cpp `__forceinline ReadBigEndian16` / `ReadBigEndian32`: ReadBigEndian16 written in place in
-  ReadUInt16 0x00436AE0 gives 155 bytes against 147.
 
 ## src/ThirdParty_Scaleform
 
