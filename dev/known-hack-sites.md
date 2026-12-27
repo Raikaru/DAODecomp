@@ -718,14 +718,6 @@ Not explained:
   (the same inline element access): 6420 bytes against 6412, the frame is 4 bytes smaller than the exe's.
 - ScriptCommand.cpp GetWeaponCombatStat 0x0066A3B0, the `goto check` / `goto end` exits written as returns: 499 bytes
   against 456 (the push tails are no longer shared).
-- ScriptCommand.cpp `(volatile float &)v` in SETCAMERAZOOM 0x00666790: 123 bytes against 124. The exe pops v after the
-  range tests (`fstp st(0)`) and reloads it (`fld [esp]`) in the in-range path; the clamp-then-compute forms tried
-  (`if (v <= 0) ... else if (v >= 1)`, `!(v > 0)`, nested `!(v < 1)`, a conditional expression, a by-value clamp
-  helper) lay the paths out differently (104 to 150 bytes).
-  Also tried without the volatile: `if (v <= 0) v = 0; if (v >= 1) v = 1;`, `!(v > 0)` / `!(v < 1)` as else-if, sequential
-  and conditional-expression clamps (124 bytes, the in-range path is placed after the clamped path, 42 bytes differ), and
-  the original shape with `v * 2.0` or `(v + v)` in the in-range store (123 bytes, the in-range path keeps v in the
-  x87 stack instead of reloading it).
 - ScriptVariableTable.cpp `const Gff4::BlockRef *__restrict source` in WriteToSave 0x00705A70: without it the three
   words are stored as they are loaded (39 bytes differ); the exe loads all three first, as for a by-value BlockRef
   return. `GenericBlockRef::ResolveStruct` is declared returning `BlockRef *` and is called from seven other units.
@@ -1081,6 +1073,8 @@ and StartTheaterLookup 0x00430210 need it).
 
 ## Removed this way (for reference)
 
+- CVirtualMachineCommands::SETCAMERAZOOM 0x00666790 clamps with `v = min(max(v, 0.0f), 1.0f)` and computes the target
+  once. The macros give both the pop and the reload in the in-range path.
 - RawInputWin32's current and previous cursor positions each use a default-constructed `std::pair<int, int>` at +0x04
   and +0x0C. The constructor (0x0087F890) stores the vftable and both coordinate pairs before preparing the pending
   event; ReadMouse (0x0087FF40) and PlatformWin32::HoldCursor (0x00414630) read the coordinates directly. This removed

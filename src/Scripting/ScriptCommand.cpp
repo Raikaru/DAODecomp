@@ -11845,20 +11845,8 @@ int CVirtualMachineCommands::SETCAMERAZOOM(int, int)
     CameraControllerExplore *cam = g_clientExoApp->gameModeController->cameraController;
     if (cam != 0)
     {
-        if (v > 0.0f)
-        {
-            if (v < 1.0f)
-            {
-                cam->scriptZoomTarget = (volatile float &)v * 2.0 - 1.0;
-                return 0;
-            }
-            v = 1.0f;
-        }
-        else
-        {
-            v = 0.0f;
-        }
-        cam->scriptZoomTarget = (v + v) - 1.0;
+        v = min(max(v, 0.0f), 1.0f);
+        cam->scriptZoomTarget = v * 2.0 - 1.0;
     }
     return 0;
 }
