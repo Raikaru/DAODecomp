@@ -110,18 +110,16 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Render(Ren
             for (unsigned int i = 0; i < particles.size; ++i)
             {
                 particle = particles[i];
-                double elapsed;
                 if (particle.inverseLife == -1.0f)
                     percent = 0.0f;
-                else if (particle.age < 0.0f)
-                    goto one;
-                else if ((elapsed = particle.age * particle.inverseLife) >= 1.0f)
-                {
-                one:
-                    percent = 1.0f;
-                }
                 else
-                    percent = static_cast<float>(elapsed);
+                {
+                    const bool dead = particle.age < 0.0f || particle.age * particle.inverseLife >= 1.0f;
+                    if (dead)
+                        percent = 1.0f;
+                    else
+                        percent = particle.age * particle.inverseLife;
+                }
                 emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
                                                  params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
                                                  params.ageMapScaleYMultiplier, particle.scale);
@@ -169,18 +167,16 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::RenderPasses(Renderer::Render
             for (unsigned int i = 0; i < particles.size; ++i)
             {
                 particle = particles[i];
-                double elapsed;
                 if (particle.inverseLife == -1.0f)
                     percent = 0.0f;
-                else if (particle.age < 0.0f)
-                    goto one;
-                else if ((elapsed = particle.age * particle.inverseLife) >= 1.0f)
-                {
-                one:
-                    percent = 1.0f;
-                }
                 else
-                    percent = static_cast<float>(elapsed);
+                {
+                    const bool dead = particle.age < 0.0f || particle.age * particle.inverseLife >= 1.0f;
+                    if (dead)
+                        percent = 1.0f;
+                    else
+                        percent = particle.age * particle.inverseLife;
+                }
                 emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
                                                  params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
                                                  params.ageMapScaleYMultiplier, particle.scale);

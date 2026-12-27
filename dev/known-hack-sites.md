@@ -573,9 +573,9 @@ Helpers the exe expands (as plain `inline` each is called out of line):
 Not explained:
 - ObjectNodeBlueprint.cpp UpdateNodeTree 0x00571670, `__assume(first <= last)` before the child count: without it, and
   with `children.size()` or `InlineSize()`, the first / last registers swap (6 bytes); `Count()` gives 55.
-- ObjectNodeEmitterMesh.cpp Render 0x00583640 / RenderPasses 0x00583960 `goto one` and ObjectNodeEmitterSprite.cpp
-  `PercentLifeElapsed` `goto dead`: `age < 0 || (fraction = age * inverseLife) >= 1` gives 772 bytes against 787 and
-  1293 against 1299.
+- ObjectNodeEmitterSprite.cpp `PercentLifeElapsed` `goto dead`: `age < 0 || (fraction = age * inverseLife) >= 1` gives
+  1293 bytes against 1299. Not tried: the test stored in a `bool` first, the form that matches the same expression in
+  ObjectNodeEmitterMesh.cpp.
 - ObjectNodeEmitterBlueprint.cpp EvaluateAgeMap 0x005607C0, `volatile upperBlue`: the exe copies w, z and y of the lower
   and upper key to float slots before the first store to `outRgba` (which may alias a key) and computes each blend at
   its store; only the z blend loads the upper term first, and its two slots are exchanged the same way. Without the
@@ -693,9 +693,7 @@ Helpers the exe expands:
   `if (table)`, the row `for` and the `for j`) are called. Not explained by the weights.
 
 Not explained:
-- SaveGame.cpp gotos in IsSupportedVersion 0x00645510 (nested ifs with a false default: 295 bytes against 286;
-  `result = false` in each failing branch: 286 bytes, edi / ebx swapped) and GetAreaStruct 0x006439A0 (nested ifs: 602
-  bytes against 586).
+- SaveGame.cpp gotos in GetAreaStruct 0x006439A0 (nested ifs: 602 bytes against 586).
 
 ## src/Scripting
 
