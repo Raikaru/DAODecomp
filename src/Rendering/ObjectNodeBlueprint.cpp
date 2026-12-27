@@ -106,8 +106,7 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, c
         bpCount = 0;
     else
     {
-        ObjectNodeBlueprint **last = children.RawLast();
-        __assume(first <= last);
+        ObjectNodeBlueprint **const &last = children.RawLast();
         bpCount = unsigned(last - first);
     }
     if (physicsDescription)
