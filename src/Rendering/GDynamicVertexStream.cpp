@@ -343,7 +343,8 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *params)
     drawNumVertices = params[2];
     drawStartIndex = params[3];
     drawTriangleCount = params[4];
-    if (g_scaleformVertexCacheEnabled != 0 && cachedVertexData != 0 && cachedIndexStream != 0)
+    const bool cached = g_scaleformVertexCacheEnabled != 0 && cachedVertexData != 0 && cachedIndexStream != 0;
+    if (cached)
     {
         return true;
     }
@@ -367,8 +368,7 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *params)
         void *vertices = LockVertices(vertexCount, stride);
         if (vertices)
         {
-            const int *__restrict count = &vertexCount;
-            memcpy(vertices, sourceVertices, *count * vertexStride);
+            memcpy(vertices, sourceVertices, vertexCount * vertexStride);
             UnlockVertices();
             verticesUploaded = 1;
         }

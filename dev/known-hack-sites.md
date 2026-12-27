@@ -642,10 +642,6 @@ Not explained:
 - AgeMapKey.cpp / Math/Vector3.h `Vector3::RotateAboutAxis(Math::Vector4f *__restrict out, ...)` 0x0053DFA0: 20 bytes
   differ without it. Its callers (MeshParticle, SpriteParticle, CSSubActionHandler) pass a named local as `out` and
   read `->v` from the result, the pattern that rules out a by-value return for GetStrikePoint (include section).
-- GDynamicVertexStream.cpp PrepareIndexedPrimitive 0x00A26A70, `const int *__restrict count = &vertexCount`: the exe
-  multiplies `mov edx,[esi+0x18]; imul edx,[esi+0x14]` (count, then stride); `vertexCount * vertexStride` and
-  `vertexStride * vertexCount` both load the stride first (2 bytes); with the `stride` / `totalVertices` locals in
-  either order: 252 to 271 bytes.
 
 ## src/Resources
 
