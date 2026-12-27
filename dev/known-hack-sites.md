@@ -193,14 +193,6 @@ Helpers the exe expands:
   (421 bytes against 427); as plain `inline` the helper is not inlined (63 bytes).
 
 Not explained:
-- Cutscene.cpp `RoundFloat(volatile float)` (`static inline`) in RealignOrientation 0x007D0850: the exe rounds |dot| to
-  float twice through one slot and keeps the result as a double (`fabs; fstp [s]; fld [s]; fstp [s]; fld [s]; fstp
-  qword [t]`), then compares the float cosine with that double. One rounding only (349 or 351 bytes against 357) for:
-  `fabs(d)`, `fabsf(d)`, `(float)(double)fabsf(d)`, casts, a float local, a double local cast back to float, two
-  float locals, a struct member assigned and read, `cos(half)` with a float `absd`, a helper taking `const float &`
-  (the value then stays a float slot and the compare is `fcompp`), a by-value helper that passes its parameter on by
-  reference, a one-float class built from the value, `(float)(fabs(d) * 1.0)`, a template Abs, and inline Abs helpers
-  returning `(float)fabs((double)x)` or `fabs(x)`.
 - Cutscene.cpp `inline double TimeValue(const volatile float &)` in ActionMoveSpline::Update 0x007D32F0: the exe loads
   `tLocal` before `start` (`fld [ebp+0xc]; fadd [esi+4]`); `tLocal + start`, a `const float &` alias and a
   non-volatile TimeValue give the other x87 operand order (12 bytes).
@@ -307,10 +299,7 @@ Not explained:
   cursor is loaded first and the subtraction is `sub ecx,1` (61 bytes). The comparison in either order, no local,
   `count - 1`, an inverted test, a `static inline` size helper taking the map by reference and the whole comparison as
   one expression give the same.
-- Equipment.cpp Equipment::FindLocationFor 0x00797EC0, `volatile item`: without it the parameter is cached in ebp and
-  the exe reloads it from its slot at the call (168 bytes against 169); `for` loop, dropping `!found` from the loop test
-  and a `found` flag declared outside the `if (owner)` scope (kept, it removed the `goto done`) do not change it.
-  Dropping the `noinline operator[]` (0x007974D0) changes OnItemAdded by 24 bytes.
+- Equipment.cpp: dropping the `noinline operator[]` (0x007974D0) changes OnItemAdded by 24 bytes.
 - ItemLocation.cpp ItemLocation::Remove 0x007619E0, `volatile limitStorage`: the exe keeps the limit in its frame slot
   and the count in ebx. Plain `limit` local, `count` declared first, a conditional expression and `min(count, limit)`
   all put the limit in ebx (3 to 9 bytes).
