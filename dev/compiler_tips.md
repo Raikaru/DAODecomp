@@ -1199,15 +1199,15 @@ or the recorded explanation was standing in for something simpler.
   `if (!a || !f()) { cleanup; return false; }`, the same test in an empty-then `if/else` and a `do { if (ok) break;
   ... } while (false)` move the block out of line to the next break in the code (259 bytes in ListTreeClips, measured
   with the callee's body visible); reusing the function's `result` for the flag is the same as the named bool.
-- Reusing one vertex index across all three passes in `ObjectNodeMeshBlueprint::ApplyMorph` restores
-  the merge cursors at 0x50 and 0x5c. Each mesh needs its own previous-position array. Sharing that
-  array shortens the 2,717-byte body to 2,688 bytes. Reading the selected duplicate flag into a
-  local `const unsigned char` before the test reduces the difference from 65 bytes to 46. The
-  remaining range check and instruction ordering differences are recorded in `dev/nonmatching.tsv`.
-- Measured, not solved: ObjectNodeMeshBlueprint::ApplyMorph 0x0057D940's first duplicate-flag loop written plainly
-  in the function is the exe's size only when the last flag read comes before the w copy, and 16 bytes shorter in
-  the exe's statement order, because VC8 then carries the array's count and data in ecx/edx over the back edge;
-  the exe never has them in a register. ObjectNodeEmitterMesh::Update 0x00583F80 did not need its named `float
+- **Keep the array cleanup visible in the mesh unit.** In `ObjectNodeMeshBlueprint::ApplyMorph`
+  (0x0057D940), include `Core/PointerArrayOps.h` so VC8 sees what `~FixedArray` calls. Hiding
+  `Core::PointerArray::Free` shortens the 2,717-byte body to 2,685 bytes. With the definition visible,
+  use a separate index and previous position for each mesh. Compare xyz through a reference to
+  `duplicates[vertexIndex]`, copy w unconditionally, then read the flag through `operator[]` again.
+  The merge loop can use the same checked access for both arrays. The inline mesh and stream
+  accessors affect scheduling. Two independent loads after the temporary array's destruction still
+  depend on the headers before `MeshChunk.h` (see `dev/decl-count-flaky.txt`).
+- ObjectNodeEmitterMesh::Update 0x00583F80 did not need its named `float
   zero` (2 bytes better without it); its two swapped x87 adds are not a symbol-number tie: `[p+0x20]` is still a
   load through an add node at the last sort and so always precedes the scalar, whatever `p`'s number.
 - When testing a header change through an overlay include directory: a header that is part of the unit's
@@ -1879,10 +1879,9 @@ header (396 units: annotated status and every unannotated body with a known exe 
   library's `first(_Ty1()), second(_Ty2())` give the same constructor).
 - **A caller depends on what its callee's callee writes.** `MeleeRings::NearestUsableRing` 0x007CC1A0 and
   `ClaimNearest` 0x007CC5B0 only destroy `FixedArray` locals (`~FixedArray` calls `Core::PointerArray::Free`), yet lose
-  252 and 195 bytes when Free's body is not in the unit. The body in `PointerArray.h` for all 186 includers keeps
-  MeleeRing but takes the registered `ObjectNodeMeshBlueprint::ApplyMorph` 0x0057D940 from 279 to 2043 bytes, so
-  not every original unit saw it: Free stays defined in MeleeRing.cpp and ChunkManager.cpp (both `inline
-  __declspec(noinline)`, COMDAT pick-any).
+  252 and 195 bytes when Free's body is hidden. `Core/PointerArrayOps.h` supplies the same
+  `inline __declspec(noinline)` definition in MeleeRing.cpp, ChunkManager.cpp and
+  ObjectNodeMeshBlueprint.cpp without changing the other includers of `PointerArray.h`.
 - **Bodies a caller needs, placed for every includer.** `FxCompiledFaceGraph::Compile` 0x00A1BE80 is 415 bytes off
   with `FxArray<FxFaceGraphNode *>::Reserve/PushBack` declared only; as `inline __declspec(noinline)` explicit
   specializations in `FxArray.h` after the word-array helpers, all 33 includers keep their bytes. `ECList<T>::front(
