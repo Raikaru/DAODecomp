@@ -78,10 +78,6 @@ Not explained:
   plain out-of-line definitions PopEvent 0x0064A8A0 uses what VC8 knows of IsEmpty's registers (`mov ecx, edx` and no
   `push esi` / `pop esi`, 2 bytes shorter). The handle's members all return `void *` and are shared by the event
   queue, CCArea and PlaceableStateTableCache, as an engine list template's members would be.
-- ThreatTable.cpp `ThreatEntry *__restrict entry` in ForScript_UpdateThreatTable 0x00741D80: without it the
-  `fcom qword [0x00ADE210]` moves below the `entry->id` store (10 bytes); computing the clamped threat into a local
-  before the store: 16 bytes. The constant (0.0 as a double) written as the literal `0.0` lets VC8 keep it in a
-  register (`fldz` once, `fcom st(1)`), and UpdateAndSort 0x00741AC0 changes (363 bytes).
 - MapAbstraction.cpp Load 0x00A4A9F0, `new (&storage)` for the memory list, the sector list and the sector count: the
   exe keeps the list at [esp+0x18] (memory list: data / offset, then the sector list's `base`, then the sector count
   written over it) and its template-view temporary at [esp+0x28] for both reads. Plain locals give 8 bytes more frame;
@@ -354,7 +350,7 @@ Not explained:
   both put the fade return at the end (119 bytes differ).
 - CCParty.cpp MoveGroupTo 0x006389F0, `CCCreature *__restrict orient`: 11 bytes differ without it.
   The exe loads `orientation.y` before it stores the normalized `direction` (address-taken by Normalized); without
-  the qualifier the store comes first. The same kind as the camera above, ThreatTable and CContent_FMOD: a load
+  the qualifier the store comes first. The same kind as the camera above and CContent_FMOD: a load
   through an object pointer scheduled ahead of a store to an address-taken local.
 - EffectsManager.cpp EffectsManager::AddEffect 0x007A1920, `goto add`: `if (invalid == 0) { if (ApplyEffect(..) == 1)
   SetInvalidWord(1); } else if (invalid == 1) SetInvalidWord(1);` swaps ebx / esi / edi and loads the list before

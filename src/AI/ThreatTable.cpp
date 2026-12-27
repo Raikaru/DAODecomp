@@ -5,8 +5,6 @@
 #include "ThreatEntry.h"
 #include <algorithm>
 
-extern const double DAT_00ADE210;
-
 // UpdateAndSort's proximity threat scale and range (0x00C0CA6C, 0x00C0CA70): file-scope, since they lie in the unit's
 // plain .data block in front of s_outOfRangeEntry, which several ThreatTable functions return.
 static float g_proximityMax = 100.0f;
@@ -132,7 +130,7 @@ class ThreatUpdate
     void Apply(ThreatEntry &entry) const
     {
         const float value = entry.threat + amount;
-        entry.threat = value < DAT_00ADE210 ? 0.0f : value;
+        entry.threat = max(0.0f, value);
     }
 
     float PlanarDistanceTo(const CCCreature &creature) const
@@ -162,14 +160,13 @@ void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
         CCCreature *creature = g_clientExoApp->GetCreatureById(id);
         if (creature)
         {
-            const float distance =
-                update.PlanarDistanceTo(*creature) < DAT_00ADE210 ? 0.0f : update.PlanarDistanceTo(*creature);
+            const float distance = max(0.0f, update.PlanarDistanceTo(*creature));
             if (distance < g_proximityRange)
                 proximity = ((g_proximityRange - distance) / g_proximityRange) * g_proximityMax;
         }
 
         ThreatEntry *entry = GetEntry(i);
-        entry->proximity = proximity < DAT_00ADE210 ? 0.0f : proximity;
+        entry->proximity = max(0.0f, proximity);
     }
     std::sort<EntryArray::iterator, const EntryLess &>(entries.begin(), entries.end(), EntryLess());
 }
@@ -195,16 +192,16 @@ void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value
     {
         ThreatEntry *entry = GetEntry(index);
         const float total = entry->threat + value;
-        entry->threat = total < DAT_00ADE210 ? 0.0f : total;
+        entry->threat = max(0.0f, total);
     }
     else
     {
         if (count == 5 && value < TotalThreat(*GetEntry(4)))
             return;
         Resize(entries.size() + 1);
-        ThreatEntry *__restrict entry = GetLastEntry();
+        ThreatEntry *entry = GetLastEntry();
         entry->id = objectId;
-        entry->threat = value < DAT_00ADE210 ? 0.0f : value;
+        entry->threat = max(0.0f, value);
     }
     Sort(EntryLess());
     if (count > 5)
