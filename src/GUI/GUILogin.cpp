@@ -1247,6 +1247,7 @@ void GUI::GUILogin::ShowErrorResult(int result, int count, const Fesl::FieldErro
     }
     PopupData popup;
     bool show = !gui->Scene(ScriptConst::GUI_LOGIN)->shown;
+    bool display = true;
     switch (result)
     {
     case -205:
@@ -1255,11 +1256,12 @@ void GUI::GUILogin::ShowErrorResult(int result, int count, const Fesl::FieldErro
         return;
     case -204:
         HandleLoginState(6);
+        display = false;
         break;
     case 122:
         popup.first.AssignText(*LocString(0x5b68b).GetText());
         show = true;
-        goto display;
+        break;
     case 21:
         errorText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(21, count, errors);
         popup.first.AssignText(errorText);
@@ -1268,12 +1270,15 @@ void GUI::GUILogin::ShowErrorResult(int result, int count, const Fesl::FieldErro
             EclipseGame::Get()->GetOnlineFeatures()->CancelLogin();
             tosAcceptanceSent = false;
         }
-        goto display;
+        break;
     default:
         errorText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(result, count, errors);
         popup.first.AssignText(errorText);
         show = true;
-    display:
+        break;
+    }
+    if (display)
+    {
         popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUILogin.ErrorResult");
