@@ -13158,6 +13158,7 @@ int CVirtualMachineCommands::GetWeaponCombatStat(int commandId, int)
     int targetId = -1;
     int hand = 1;
     int pushed;
+    bool pushFloat = true;
     if (g_pVirtualMachine->StackPopObject(&creatureId) == 0)
         return Scripting::VMError::StackUnderflow;
     CCCreature *self = g_clientExoApp->GetCreatureById(creatureId);
@@ -13175,12 +13176,14 @@ int CVirtualMachineCommands::GetWeaponCombatStat(int commandId, int)
         if (self != 0)
             intValue = self->GetWeaponBaseDamage(hand);
         pushed = g_pVirtualMachine->StackPushInteger(intValue);
-        goto check;
+        pushFloat = false;
+        break;
     case COMMAND_GETCREATURESTRENGTHMODIFIER:
         if (self != 0 && self->stats.Get() != 0)
             intValue = 0;
         pushed = g_pVirtualMachine->StackPushInteger(intValue);
-        goto check;
+        pushFloat = false;
+        break;
     case COMMAND_GETWEAPONSTRENGTHMODIFIER: {
         if (g_pVirtualMachine->StackPopInteger(&hand) == 0)
             return Scripting::VMError::StackUnderflow;
@@ -13203,13 +13206,14 @@ int CVirtualMachineCommands::GetWeaponCombatStat(int commandId, int)
         }
         break;
     default:
-        goto end;
+        pushed = 1;
+        pushFloat = false;
+        break;
     }
-    pushed = g_pVirtualMachine->StackPushFloat(floatValue);
-check:
+    if (pushFloat)
+        pushed = g_pVirtualMachine->StackPushFloat(floatValue);
     if (pushed == 0)
         return Scripting::VMError::StackOverflow;
-end:
     return 0;
 }
 
