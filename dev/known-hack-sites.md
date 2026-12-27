@@ -454,8 +454,6 @@ Helpers the exe expands:
 - GroupedInputMappings.cpp `GroupedInputs::GroupedInputs` 0x00894140 (835 bytes) passes temporary strings to
   `RegisterNamedMember` (SmartData/Attribute.h, `__forceinline`) by `const ECBase::ECString &`. Writing the five blocks
   in place gives 865 bytes and adds a /GS cookie.
-- GroupedInputMappings.cpp `static __forceinline BindVariants` (the 16 blocks of the two binders; the exe expands each
-  at every site).
 
 ## src/Network
 
