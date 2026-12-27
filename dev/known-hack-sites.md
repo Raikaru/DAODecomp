@@ -938,13 +938,6 @@ Kept as the original's:
   (0x00A373E4..0x00A3746E), both outside the unit; CClientExoApp.cpp (the next object, from 0x005D4110) does not emit
   the constructor. No caller in the unit's range was found.
 
-Not explained:
-- CCArea.cpp `static_cast<volatile float &>(height)` in WalkSegment 0x00685790: 392 to 394 bytes against 396 for five
-  rewrites of the height additions; `continue` / `while` for the `goto retry` give 377.
-  `const double raise = height` (before or after `startZ`), `double raise` with `pos.z + raise` and `target.z + raise +
-  raise`, and a named `lift = raise + raise`: 392 or 394 bytes; the exe loads `height` once onto the x87 stack,
-  duplicates it for the two additions and uses `fadd st0,st0` for the doubling.
-
 ## include (headers)
 
 - ECBase/ECString.h `__forceinline GetLength`: see src/Online (UnlockAchievementByIndex).
@@ -1081,6 +1074,9 @@ and StartTheaterLookup 0x00430210 need it).
 
 ## Removed this way (for reference)
 
+- CCArea::WalkSegment 0x00685790 binds the starting `pos.z` to a `const double &`. The conversion makes a temporary, so
+  the later store to `pos.z` does not change it, and `height` is loaded once and duplicated for the two additions, as in
+  the exe, with no volatile read. A by-value `startZ` gives 392 bytes against 396.
 - RawInputWin32's current and previous cursor positions each use a default-constructed `std::pair<int, int>` at +0x04
   and +0x0C. The constructor (0x0087F890) stores the vftable and both coordinate pairs before preparing the pending
   event; ReadMouse (0x0087FF40) and PlatformWin32::HoldCursor (0x00414630) read the coordinates directly. This removed

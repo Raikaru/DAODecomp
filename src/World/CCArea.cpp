@@ -3697,8 +3697,8 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
     retry:
         if (done)
             break;
-        const double startZ = pos.z;
-        const double raise = static_cast<volatile float &>(height);
+        const double &startZ = pos.z; // the converted value, not an alias of pos.z
+        const double raise = height;
         pos.z = startZ + raise;
         target.z = raise + raise + target.z;
         target.z = GroundHeight(&target, &found, 0);
