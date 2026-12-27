@@ -224,8 +224,6 @@ Helpers the exe expands:
   +0xE2), which only an inlined call with arguments produces.
 - Pool.cpp `static __forceinline PrintUnmarkedBlocks`: the two `switch` cases of Pool::DebugReport 0x004BA270 sit
   under the helper's threshold (4).
-- Quaternion.cpp `static __forceinline RotateXYZ` (weight 1): plain `inline` leaves it out of line in all three
-  RotateVector instances and RotateVector4.
 
 Not explained:
 - Quaternion.cpp Quaternion::Conjugate 0x004CBCB0, `Quaternion *__restrict out`: without it the first `fld [ecx]` is
