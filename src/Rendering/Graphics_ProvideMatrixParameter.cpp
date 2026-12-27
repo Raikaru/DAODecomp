@@ -273,26 +273,36 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContex
                                                unsigned int *outSize)
 {
     void *texture;
+    bool found = true;
     switch (usage)
     {
     case 0x1a: {
         Renderer::LightState *lightState = renderContext->currentNode->GetLightState();
         if (lightState == 0)
-            goto fail;
+        {
+            found = false;
+            break;
+        }
         lightState->ProvideLightProbeCube(outData, outSize, renderContext->ambientColor);
         return true;
     }
     case 0x17: {
         Renderer::ShadowMaps::Partition *nearPartition = Renderer::ShadowMaps::GetNearPartition();
         if (nearPartition == 0)
-            goto fail;
+        {
+            found = false;
+            break;
+        }
         texture = &nearPartition->shadowTarget->textureHandle;
     }
     break;
     case 0x18: {
         Renderer::ShadowMaps::Partition *farPartition = Renderer::ShadowMaps::GetFarPartition();
         if (farPartition == 0)
-            goto fail;
+        {
+            found = false;
+            break;
+        }
         texture = &farPartition->shadowTarget->textureHandle;
     }
     break;
@@ -306,12 +316,15 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContex
         texture = Renderer::GetColorCurveTextureRef();
         break;
     default:
-        goto fail;
+        found = false;
+        break;
     }
-    *outData = texture;
-    *outSize = sizeof(Multithreading::SynchSafePointer<Graphics::Texture>);
-    return true;
-fail:
+    if (found)
+    {
+        *outData = texture;
+        *outSize = sizeof(Multithreading::SynchSafePointer<Graphics::Texture>);
+        return true;
+    }
     return false;
 }
 

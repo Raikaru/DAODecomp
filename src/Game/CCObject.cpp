@@ -1376,13 +1376,10 @@ bool CCObject::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
         return 1;
     }
     AnimBase *ab = animBase;
-    if (ab->GetAnimationState(animId) == 1)
+    const bool finished = ab->GetAnimationState(animId) == 1 || ab->GetAnimationState(animId) == 2;
+    if (finished)
     {
-        goto fade;
-    }
-    if (ab->GetAnimationState(animId) == 2)
-    {
-        goto fade;
+        return FadeOutFinishedAnimation(rec);
     }
     if (animId == GetPlayingAnimation())
     {
@@ -1401,8 +1398,6 @@ bool CCObject::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
         rm->runWithoutClip = 0;
     }
     return 1;
-fade:
-    return FadeOutFinishedAnimation(rec);
 }
 
 // FUNCTION: 0x00696D20

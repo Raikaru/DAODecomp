@@ -1435,15 +1435,14 @@ int EffectsManager::AddEffect(SEffectsHolder *holder, CGameEffect **effectRef)
                     invalid = 1;
                 }
             }
-            if (invalid == 0)
+            if (invalid == 0 && ApplyEffect(holder, *effectRef) == 1)
             {
-                if (ApplyEffect(holder, *effectRef) != 1)
-                    goto add;
+                invalid = 1;
             }
-            else if (invalid != 1)
-                goto add;
-            (*effectRef)->SetInvalidWord(1);
-        add:
+            if (invalid == 1)
+            {
+                (*effectRef)->SetInvalidWord(1);
+            }
             list->AddEffect(*effectRef);
             holder->MarkEffectsDirty();
         }
