@@ -201,9 +201,6 @@ Not explained:
   (the value then stays a float slot and the compare is `fcompp`), a by-value helper that passes its parameter on by
   reference, a one-float class built from the value, `(float)(fabs(d) * 1.0)`, a template Abs, and inline Abs helpers
   returning `(float)fabs((double)x)` or `fabs(x)`.
-- Cutscene.cpp `inline double TimeValue(const volatile float &)` in ActionMoveSpline::Update 0x007D32F0: the exe loads
-  `tLocal` before `start` (`fld [ebp+0xc]; fadd [esi+4]`); `tLocal + start`, a `const float &` alias and a
-  non-volatile TimeValue give the other x87 operand order (12 bytes).
 - Cutscene.cpp `_ReadBarrier()` in ActionJumpToPlace::Update 0x007DC720: removal changes at least one function; the
   difference was not recorded.
 - Cutscene.cpp `_ReadBarrier()` in ActionJumpToCamera::ApplyLookAtPitch 0x007DE220: without it `actor` is reloaded
