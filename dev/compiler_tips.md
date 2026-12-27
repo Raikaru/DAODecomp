@@ -1139,8 +1139,11 @@ Each was a trick that steered one instruction; the plain source was a different 
   the third byte just before encoding the third character. Read the other operand from the input at each step.
   In the tested loop, spelling out both subscripts in each call changes 11 bytes from +0x16e. With the named
   bytes the helper matches all 610 bytes and all 18 references without a volatile input read or a dummy test.
-- SpawnSplat 0x005405E0 still has a registered workaround. In this round, removing the phantom branch exchanged
-  the slots for `sine` and `cosine`. Reading the row axis back from the column axis changed float staging.
+- **A height comparison changes the slots of earlier grid calculations.** In `SpawnSplat` (0x005405E0),
+  give each of the four neighbor checks its own `float difference`. The two `IncludeHeight` calls
+  within each check share that local. A single variable for all four checks changes ten stack
+  displacements for sine, cosine and the two grid steps. With four block scopes, both grid loops
+  can use ordinary unsigned counters and all 3,023 bytes match.
 
 ## Callee bodies the unit really saw, overlays that pinned an order, bool tests (round tc17, 2026-12-08)
 
