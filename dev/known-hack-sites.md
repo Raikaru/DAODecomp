@@ -262,14 +262,6 @@ Helpers the exe expands:
   SetModelGoreThreshold and FindPerceptionNewcomers. ReadPortraitFloat carries two `_ReadWriteBarrier()`s.
 
 Not explained:
-- CCCreature.cpp MergeAttackResults 0x0069F530, barrier in the `a == 1` arm: the exe gives that arm's miss its own
-  `ret 8` with eax still zero. Without the barrier the a == 1 miss jumps into the a == 4 test (35 / 92 bytes against
-  95). Early returns, a switch with returns, a switch on r, a flat else-if chain: no. `else r = 0;`,
-  `else return 0;` and `else return r;` give the `ret` with an `xor eax,eax` in front (97 bytes); `return r;` after the
-  inner test: 92. A `r`-less form with plain `return a` / `return b` / `return 1` / `return 0` (the form of the
-  decompiler listing) and the same nested as a `switch (a)`: 104 to 108 bytes.
-- CCCreature.cpp GetSwingResults 0x006A40D0 barrier: 148 / 190 bytes against 194 (jump threading into the
-  `cmp esi,4` branch). Early `return false`, nested return, one combined condition, a `bool any`: 17 to 148.
 - CCCreature.cpp IsWithinCombatApproachRange 0x006A8380, `_ReadBarrier` before the facing subtraction (4 bytes, xmm0 /
   xmm1 swapped; a direct `_mm_sub_ps(tp.v, position.v)` and the other load order do not help) and
   `volatile g_combatApproachRangeExtra` (11 bytes; the same as a function-local or a file-scope static): the exe stores
