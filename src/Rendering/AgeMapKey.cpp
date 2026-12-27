@@ -973,22 +973,7 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     Vector3f rowScale(rowStep, rowStep, rowStep);
     rowAxis.simd = _mm_mul_ps(rowAxis.simd, rowScale.simd);
     unsigned index = 0;
-    unsigned y = 0;
-    // HACK(0x005405E0): VC8 merges the two guards after allocating stack slots. The extra cosine read
-    // places cosine at esp+0x48 and sine at esp+0x50. A floating-point comparison survives optimization.
-    unsigned cosineBits; // HACK(0x005405E0): inspect the representation without aliasing the float
-    memcpy(&cosineBits, &cosine, sizeof(cosineBits)); // HACK(0x005405E0)
-    if (cosineBits)                                   // HACK(0x005405E0): phantom test, removed with the merged arms
-    {
-        if (y >= blueprint->splat.gridRows)
-            goto gridDone;
-    }
-    else
-    {
-        if (y >= blueprint->splat.gridRows)
-            goto gridDone;
-    }
-    do
+    for (unsigned y = 0; y < blueprint->splat.gridRows; ++y)
     {
         const Vector3f scaled = y * rowAxis;
         const Vector3f row = scaled + (rowOrigin + Vector3f(particle->position.simd));
@@ -996,8 +981,7 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
         {
             points[index] = (columnOrigin + x * columnAxis) + row;
         }
-    } while (++y < blueprint->splat.gridRows);
-gridDone:
+    }
 
     Physics::IPhysicsScene *scene = owner->GetScene()->GetPhysicsScene(0);
     Math::CollisionOutputParameter collisionResult;
@@ -1036,38 +1020,37 @@ gridDone:
         unsigned rows = blueprint->splat.gridRows;
         index = 0;
         float step = columnStep > rowStep ? columnStep : rowStep;
-        // HACK(0x005405E0): the vertex-loop row counter reuses rowStep's storage (dead after the line above;
-        // the original packs both into one slot). As one symbol rowStep is no longer the later of the two Steps in
-        // c2's stack-symbol list, so columnStep keeps the step slot with the compare written in the original's order.
-        unsigned &y = *new (&rowStep) unsigned(0); // HACK(0x005405E0): begin a new object in the dead float slot
         float threshold = step * 0.75;
-        for (; y < rows; ++y)
+        for (unsigned y = 0; y < rows; ++y)
         {
             for (unsigned x = 0; x < columns; ++x, ++index)
             {
                 const Vector3 &hit = hits[index];
                 float maximum = 0.0f;
-                float difference;
                 if (y > 0)
                 {
+                    float difference;
                     IncludeHeight(maximum, difference, hit, hits[(y - 1) * columns + x]);
                     if (x < columns - 1)
                         IncludeHeight(maximum, difference, hit, hits[(y - 1) * columns + x + 1]);
                 }
                 if (y < rows - 1)
                 {
+                    float difference;
                     IncludeHeight(maximum, difference, hit, hits[(y + 1) * columns + x]);
                     if (x > 0)
                         IncludeHeight(maximum, difference, hit, hits[(y + 1) * columns + x - 1]);
                 }
                 if (x > 0)
                 {
+                    float difference;
                     IncludeHeight(maximum, difference, hit, hits[y * columns + x - 1]);
                     if (y > 0)
                         IncludeHeight(maximum, difference, hit, hits[(y - 1) * columns + x - 1]);
                 }
                 if (x < columns - 1)
                 {
+                    float difference;
                     IncludeHeight(maximum, difference, hit, hits[y * columns + x + 1]);
                     if (y < rows - 1)
                         IncludeHeight(maximum, difference, hit, hits[(y + 1) * columns + x + 1]);
