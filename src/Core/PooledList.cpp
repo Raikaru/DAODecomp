@@ -147,7 +147,8 @@ void PooledList::PushFront(void *value)
     {
         tail = node;
     }
-    count++;
+    int *const &nodeCount = &count;
+    ++*nodeCount;
 }
 
 // FUNCTION: 0x00A38470
@@ -166,7 +167,8 @@ void PooledList::PushBack(void *value)
     {
         head = n;
     }
-    count++;
+    int *const &nodeCount = &count;
+    ++*nodeCount;
 }
 
 // FUNCTION: 0x00A384B0
