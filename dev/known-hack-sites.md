@@ -231,8 +231,6 @@ Not explained:
 - Quaternion.cpp Quaternion::Conjugate 0x004CBCB0, `Quaternion *__restrict out`: without it the first `fld [ecx]` is
   scheduled before `mov eax,[esp+4]` (6 bytes). A temporary `Quaternion(-x, -y, -z, w)` (71 bytes), a named local and a
   `const` member do not help.
-- PooledList.h `volatile int count`: without it PushFront / PushBack (0x00A38430 / 0x00A38470) hoist `count++` above the
-  `tail` / `head` test; the exe increments on both paths after it.
 - DAThreadManager.cpp `#pragma hdrstop` (all its headers precompiled): the exe has the inline DAThreadManager
   constructor, IsMultithreaded and destructor at 0x00401000..0x00401030, ahead of the std::bad_alloc COMDATs at
   0x00401040. With `PCH/CorePCH.h` first (or without any precompiled header) all functions still match, but the
@@ -987,7 +985,6 @@ Not explained:
   PickEntryUnderCursor 0x007675B0.
 - SmartData/Attribute.h `__forceinline RegisterNamedMember`: see src/Input (GroupedInputs).
 - MovementAnimController.h `__forceinline Data::Data(AnimBase *)`: see src/Animation.
-- PooledList.h `volatile int count`: see src/Core.
 - ItemIteratorHandle.h `__forceinline IteratorCurrent`: as plain `inline` the 13 other includers match, but
   ClientScriptCommand.cpp GETITEMSININVENTORY 0x006DA490 (its calls under several guards inside `while` loops) calls it
   out of line (711 bytes differ).

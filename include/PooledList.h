@@ -41,7 +41,7 @@ class PooledList
         head = 0;
         count = 0;
     }
-    Node *head;         // +0x0
-    Node *tail;         // +0x4
-    volatile int count; // +0x8, each update uses the stored count
+    Node *head; // +0x0
+    Node *tail; // +0x4
+    int count;  // +0x8
 };
