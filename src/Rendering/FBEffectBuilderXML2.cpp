@@ -174,47 +174,6 @@ void XMLCALL Renderer::FBEffectBuilderXML2::CharacterDataHandler(void *userData,
     static_cast<FBEffectBuilderXML2 *>(userData)->OnCharacterData(text, length);
 }
 
-namespace Renderer
-{
-static __forceinline bool EndChild(FBEffectBuilderXML2 &builder, const wchar_t *element)
-{
-    if (_wcsicmp(element, L"Resources") == 0 || _wcsicmp(element, L"implementation") == 0)
-    {
-        builder.PopState();
-        return true;
-    }
-
-    if (_wcsicmp(element, L"stage") == 0)
-    {
-        if (builder.stage && builder.effect && builder.stage->filtersDirty)
-        {
-            builder.effect->AddStage(builder.stage);
-            builder.stage = 0;
-            builder.PopState();
-            return true;
-        }
-    }
-    else if (_wcsicmp(element, L"filter") == 0)
-    {
-        if (builder.filter && builder.effect && builder.filter->enabled)
-        {
-            builder.stage->AddFilter(builder.filter);
-            builder.filter = 0;
-            builder.PopState();
-            return true;
-        }
-    }
-    else
-    {
-        return false;
-    }
-
-    builder.PushState(10);
-    builder.parseState = 6;
-    return true;
-}
-} // namespace Renderer
-
 // FUNCTION: 0x00469CC0
 void Renderer::FBEffectBuilderXML2::OnEndElement(const wchar_t *element)
 {
@@ -242,8 +201,50 @@ void Renderer::FBEffectBuilderXML2::OnEndElement(const wchar_t *element)
 
     if (state != 11)
     {
-        if (EndChild(*this, element))
+        bool handled = false;
+        bool incomplete = false;
+        if (_wcsicmp(element, L"Resources") == 0 || _wcsicmp(element, L"implementation") == 0)
+        {
+            PopState();
+            handled = true;
+        }
+        else if (_wcsicmp(element, L"stage") == 0)
+        {
+            if (stage && effect && stage->filtersDirty)
+            {
+                effect->AddStage(stage);
+                stage = 0;
+                PopState();
+                handled = true;
+            }
+            else
+            {
+                incomplete = true;
+            }
+        }
+        else if (_wcsicmp(element, L"filter") == 0)
+        {
+            if (filter && effect && filter->enabled)
+            {
+                stage->AddFilter(filter);
+                filter = 0;
+                PopState();
+                handled = true;
+            }
+            else
+            {
+                incomplete = true;
+            }
+        }
+        if (incomplete)
+        {
+            PushState(10);
+            parseState = 6;
+            handled = true;
+        }
+        if (handled)
             return;
+
         if (stateValue == 4)
         {
             PopState();

@@ -59,10 +59,6 @@ class CameraControllerBase
     static float s_inputCurveGainB; // 0x00C11C2C
     static const float s_noTargetHeight;
 
-  private:
-    bool ReadCreatureHeight(unsigned int target, float &height);
-
-  public:
     CameraRig *rig;                                // +0x4
     ObjectId targetId;                             // +0x8
     float farRadius;                               // +0xC

@@ -166,10 +166,6 @@ Not explained:
 
 ## src/Camera
 
-Helpers the exe expands:
-- CameraControllerBase.cpp `__forceinline ReadCreatureHeight` (declared in CameraControllerBase.h; weight 1):
-  plain `inline`, or written into UpdateTargetHeight 0x007EEA70, differs by 14 bytes.
-
 Not explained:
 - CameraRig.cpp CameraRig::ReleasePullIn 0x006C35A0, `static volatile float s_releaseRateMode2Scale`: without it the
   rate stays on the x87 stack (`fst; fmul [scale]` instead of `fstp; fld [scale]; fmul [esp+8]`) and the ClearPullIn
