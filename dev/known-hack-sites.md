@@ -576,12 +576,6 @@ Not explained:
 - ObjectNodeEmitterMesh.cpp Render 0x00583640 / RenderPasses 0x00583960 `goto one` and ObjectNodeEmitterSprite.cpp
   `PercentLifeElapsed` `goto dead`: `age < 0 || (fraction = age * inverseLife) >= 1` gives 772 bytes against 787 and
   1293 against 1299.
-- ObjectNodeEmitterBlueprint.cpp EvaluateAgeMap 0x005607C0, `volatile upperBlue`: the exe copies w, z and y of the lower
-  and upper key to float slots before the first store to `outRgba` (which may alias a key) and computes each blend at
-  its store; only the z blend loads the upper term first, and its two slots are exchanged the same way. Without the
-  volatile only that z order differs (4). Blend expressions passed to an inline four-float setter, also through a
-  nested inline blend, are computed before the stores (500 bytes against 534); eight by-value floats to one inline
-  helper give the copies and the late blends, in x..w order and without the z exchange (12).
 - ISubmissionOperation.cpp SubmitBatched 0x00470EB0, `volatile` reads of `nodeIndex` (index of the next node, loop test):
   both plain is 6 bytes (the exe loads `nodeIndex` before the node array pointer in `nodes[nodeIndex + 1]`, and the
   loop test loads it into a register before comparing with the count). `nodeCount > nodeIndex` fixes the loop test only
@@ -615,9 +609,6 @@ Not explained:
 - D3DSwapChain.cpp SaveToFile 0x00879750: writing the `async` block's form (`region.width += region.x`, then the four stores,
   or the direct `x + width` forms) in the second block gives the right size and 47 to 55 bytes starting at +0x44: the plain
   reads of `region` are hoisted above the `async` test, which the exe does not do.
-- ObjectNodeEmitterBlueprint.cpp EvaluateAgeMap 0x005607C0: with `upperBlue` plain, the four spellings of the z blend
-  (both operand orders, weight first) and moving the `lowerBlue` / `upperBlue` declarations or dropping either local give
-  the same 4 bytes, or 267 to 272 when a local is dropped.
 - CSpeedTreeWind.cpp LoadWnd 0x00A57680, `GustDuration` pair: two separate `float` locals in either order give 2246 bytes
   against 2286 (the exe keeps both as one 8-byte frame object whose addresses are passed as defaults).
 - XMLToGff4Converter.cpp ReadXMLJoint 0x005A5620, the `joint` and `vectors` structs: six 16-byte vectors with equal

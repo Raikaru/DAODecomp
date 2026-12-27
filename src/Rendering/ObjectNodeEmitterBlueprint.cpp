@@ -200,7 +200,8 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap(Math::PointU
         float lowerAlpha = lower->color.w;
         float upperAlpha = upper->color.w;
         float lowerBlue = lower->color.z;
-        volatile float upperBlue = upper->color.z;
+        const Math::PointUA4f *const &upperColor = &upper->color;
+        float upperBlue = upperColor->z;
         float lowerGreen = lower->color.y;
         float upperGreen = upper->color.y;
         outRgba.x = upper->color.x * upperWeight + lowerWeight * lower->color.x;
