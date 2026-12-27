@@ -206,8 +206,6 @@ Not explained:
   non-volatile TimeValue give the other x87 operand order (12 bytes).
 - Cutscene.cpp `_ReadBarrier()` in ActionJumpToPlace::Update 0x007DC720: removal changes at least one function; the
   difference was not recorded.
-- Cutscene.cpp `_ReadBarrier()` in ActionJumpToCamera::ApplyLookAtPitch 0x007DE220: without it `actor` is reloaded
-  before `stagePosition` is loaded (10 bytes).
 - Cutscene.cpp `_WriteBarrier()` in CutscenePlayer::ApplyHenchmanActions 0x007DF120: without it the entry offset is
   loaded before the image pair (15 bytes). GenericRef filled member by member in four orders, an aggregate
   initializer and an entry reference: 23 to 244 bytes.
