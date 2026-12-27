@@ -1901,45 +1901,43 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
             if (!g_clientExoApp->GetParty())
                 return 0;
             CCParty *party = g_clientExoApp->GetParty();
-            if (hit->type != 2)
-                goto found;
-            CCObject *object = g_clientExoApp->GetObjectById(hit->objectId);
-            if (!object)
-                goto found;
-            if ((!cameraRig || !cameraRig->IsFadedObject(hit->objectId)) && object->shownInRoom && object->IsPickable())
+            CCObject *object = hit->type == 2 ? g_clientExoApp->GetObjectById(hit->objectId) : 0;
+            if (object)
             {
+                if ((cameraRig && cameraRig->IsFadedObject(hit->objectId)) || !object->shownInRoom ||
+                    !object->IsPickable())
+                    continue;
                 CCCreature *creature = object->GetCreature();
-                if (!creature)
-                    goto interactive;
-                if (party->selectedIds.size() == 1)
+                if (creature)
                 {
-                    ObjectId id = creature->CGameObject_data.Get();
-                    if (*party->selectedIds.At(0) == id &&
-                        !g_clientExoApp->gameModeController->cameraController->vf3C() && !g_abilityTargeting.attr.Get())
-                        continue;
-                }
-                if (creature->IsDead() != 1 || creature->HasLootableBodyBag())
-                {
-                    int flags = g_abilityTargeting.GetAimTargetType();
-                    if (!(flags & 0x20) || ValidTarget(creature, flags))
+                    if (party->selectedIds.size() == 1)
                     {
-                        if (!(hit->collisionFlags & 0x20000))
-                        {
-                        interactive:
-                            if (!object->IsUsableNow())
-                            {
-                                lastPickedObject = -1;
-                                return 0;
-                            }
-                        found:
-                            lastPickedObject = hit->objectId;
-                            return hit;
-                        }
+                        ObjectId id = creature->CGameObject_data.Get();
+                        if (*party->selectedIds.At(0) == id &&
+                            !g_clientExoApp->gameModeController->cameraController->vf3C() &&
+                            !g_abilityTargeting.attr.Get())
+                            continue;
+                    }
+                    if (creature->IsDead() == 1 && !creature->HasLootableBodyBag())
+                        continue;
+                    int flags = g_abilityTargeting.GetAimTargetType();
+                    if ((flags & 0x20) && !ValidTarget(creature, flags))
+                        continue;
+                    if (hit->collisionFlags & 0x20000)
+                    {
                         if (!creature->IsDead() && (selected == -1 || hit->objectId == lastPickedObject))
                             selected = i;
+                        continue;
                     }
                 }
+                if (!object->IsUsableNow())
+                {
+                    lastPickedObject = -1;
+                    return 0;
+                }
             }
+            lastPickedObject = hit->objectId;
+            return hit;
         }
     }
     if (selected != -1)
