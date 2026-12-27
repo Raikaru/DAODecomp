@@ -46,45 +46,59 @@ void LookAt::PartConfig::Load(C2DASource *gdaTable, unsigned int rowId)
     maxAllowedPitch = min(max(maxAllowedPitch, 0.0f), -minAnimPitch);
 }
 
-static __forceinline void ApplyDegreeTuningToPart(LookAt::PartConfig &config, const float *degrees)
-{
-    const double kRadiansPerDegree = 3.14159f / 180.0f;
-    config.minSpeed = degrees[0] * kRadiansPerDegree;
-    config.maxSpeed = degrees[1] * kRadiansPerDegree;
-    config.slowCos = cosf(degrees[2] * kRadiansPerDegree * 0.5);
-    config.fastCos = cosf(degrees[3] * kRadiansPerDegree * 0.5);
-    config.maxAllowedYaw = degrees[4] * kRadiansPerDegree;
-    config.maxAllowedPitch = degrees[5] * kRadiansPerDegree;
-}
-
 // FUNCTION: 0x007F5FB0
 void __cdecl LookAt::ApplyDegreeTuning()
 {
     if (s_degreeTuningEnabled != 0)
     {
-        ApplyDegreeTuningToPart(s_partConfigs[0], &s_limitsRadians[0]);
-        ApplyDegreeTuningToPart(s_partConfigs[1], &s_limitsRadians[6]);
-        ApplyDegreeTuningToPart(s_partConfigs[2], &s_limitsRadians[12]);
-    }
-}
+        const double kRadiansPerDegree = 3.14159f / 180.0f;
+        s_partConfigs[0].minSpeed = s_limitsRadians[0] * kRadiansPerDegree;
+        s_partConfigs[0].maxSpeed = s_limitsRadians[1] * kRadiansPerDegree;
+        s_partConfigs[0].slowCos = cosf(s_limitsRadians[2] * kRadiansPerDegree * 0.5);
+        s_partConfigs[0].fastCos = cosf(s_limitsRadians[3] * kRadiansPerDegree * 0.5);
+        s_partConfigs[0].maxAllowedYaw = s_limitsRadians[4] * kRadiansPerDegree;
+        s_partConfigs[0].maxAllowedPitch = s_limitsRadians[5] * kRadiansPerDegree;
 
-static __forceinline void ComputePartLimitsInDegrees(const LookAt::PartConfig &config, float *degrees)
-{
-    const double kDegreesPerRadian = 180.0f / 3.14159f;
-    degrees[0] = config.minSpeed * kDegreesPerRadian;
-    degrees[1] = config.maxSpeed * kDegreesPerRadian;
-    degrees[2] = acosf(config.slowCos) * kDegreesPerRadian * 2.0;
-    degrees[3] = acosf(config.fastCos) * kDegreesPerRadian * 2.0;
-    degrees[4] = config.maxAllowedYaw * kDegreesPerRadian;
-    degrees[5] = config.maxAllowedPitch * kDegreesPerRadian;
+        s_partConfigs[1].minSpeed = s_limitsRadians[6] * kRadiansPerDegree;
+        s_partConfigs[1].maxSpeed = s_limitsRadians[7] * kRadiansPerDegree;
+        s_partConfigs[1].slowCos = cosf(s_limitsRadians[8] * kRadiansPerDegree * 0.5);
+        s_partConfigs[1].fastCos = cosf(s_limitsRadians[9] * kRadiansPerDegree * 0.5);
+        s_partConfigs[1].maxAllowedYaw = s_limitsRadians[10] * kRadiansPerDegree;
+        s_partConfigs[1].maxAllowedPitch = s_limitsRadians[11] * kRadiansPerDegree;
+
+        s_partConfigs[2].minSpeed = s_limitsRadians[12] * kRadiansPerDegree;
+        s_partConfigs[2].maxSpeed = s_limitsRadians[13] * kRadiansPerDegree;
+        s_partConfigs[2].slowCos = cosf(s_limitsRadians[14] * kRadiansPerDegree * 0.5);
+        s_partConfigs[2].fastCos = cosf(s_limitsRadians[15] * kRadiansPerDegree * 0.5);
+        s_partConfigs[2].maxAllowedYaw = s_limitsRadians[16] * kRadiansPerDegree;
+        s_partConfigs[2].maxAllowedPitch = s_limitsRadians[17] * kRadiansPerDegree;
+    }
 }
 
 // FUNCTION: 0x007F6170
 void __cdecl LookAt::ComputeLimitsInDegrees()
 {
-    ComputePartLimitsInDegrees(s_partConfigs[0], &s_limitsRadians[0]);
-    ComputePartLimitsInDegrees(s_partConfigs[1], &s_limitsRadians[6]);
-    ComputePartLimitsInDegrees(s_partConfigs[2], &s_limitsRadians[12]);
+    const double kDegreesPerRadian = 180.0f / 3.14159f;
+    s_limitsRadians[0] = s_partConfigs[0].minSpeed * kDegreesPerRadian;
+    s_limitsRadians[1] = s_partConfigs[0].maxSpeed * kDegreesPerRadian;
+    s_limitsRadians[2] = acosf(s_partConfigs[0].slowCos) * kDegreesPerRadian * 2.0;
+    s_limitsRadians[3] = acosf(s_partConfigs[0].fastCos) * kDegreesPerRadian * 2.0;
+    s_limitsRadians[4] = s_partConfigs[0].maxAllowedYaw * kDegreesPerRadian;
+    s_limitsRadians[5] = s_partConfigs[0].maxAllowedPitch * kDegreesPerRadian;
+
+    s_limitsRadians[6] = s_partConfigs[1].minSpeed * kDegreesPerRadian;
+    s_limitsRadians[7] = s_partConfigs[1].maxSpeed * kDegreesPerRadian;
+    s_limitsRadians[8] = acosf(s_partConfigs[1].slowCos) * kDegreesPerRadian * 2.0;
+    s_limitsRadians[9] = acosf(s_partConfigs[1].fastCos) * kDegreesPerRadian * 2.0;
+    s_limitsRadians[10] = s_partConfigs[1].maxAllowedYaw * kDegreesPerRadian;
+    s_limitsRadians[11] = s_partConfigs[1].maxAllowedPitch * kDegreesPerRadian;
+
+    s_limitsRadians[12] = s_partConfigs[2].minSpeed * kDegreesPerRadian;
+    s_limitsRadians[13] = s_partConfigs[2].maxSpeed * kDegreesPerRadian;
+    s_limitsRadians[14] = acosf(s_partConfigs[2].slowCos) * kDegreesPerRadian * 2.0;
+    s_limitsRadians[15] = acosf(s_partConfigs[2].fastCos) * kDegreesPerRadian * 2.0;
+    s_limitsRadians[16] = s_partConfigs[2].maxAllowedYaw * kDegreesPerRadian;
+    s_limitsRadians[17] = s_partConfigs[2].maxAllowedPitch * kDegreesPerRadian;
 }
 
 // FUNCTION: 0x007F62F0

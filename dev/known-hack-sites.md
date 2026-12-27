@@ -113,8 +113,6 @@ Helpers the exe expands:
   0x00815990 is 1427 to 1430 bytes with plain locals for the reader, against 1360.
 - ModelAnimationTree.cpp `__forceinline AppendContribution` (two call sites, both expanded in the exe):
   CollectActiveClips 0x008149D0 is 1296 bytes against 1473 as a plain `inline` helper, which is called out of line.
-- PartConfig.cpp `__forceinline ApplyDegreeTuningToPart`, `ComputePartLimitsInDegrees`: ApplyDegreeTuning 0x007F5FB0
-  and ComputeLimitsInDegrees 0x007F6170 change.
 
 Not explained:
 - AnimBase.cpp `AnimModelLods *__restrict lods` in StopAnimation 0x00A606B0: 2 bytes (eax / ecx), also with the local
