@@ -257,9 +257,9 @@ Shared header or class:
   fields (the member lives in `Math/Vector4f.h`, 0x004D4580); one float-triple type needs those types unified first.
 
 Helpers the exe expands:
-- CCCreature.cpp `__forceinline ReadPortraitFloat`, `CreatureProperties_GetFloat`, `ApplyModelGoreToNodes`,
-  `CanTrack`: plain `inline` stays out of line in ApplySavedPortraitSettings, ResetPooledCreature,
-  SetModelGoreThreshold and FindPerceptionNewcomers. ReadPortraitFloat carries two `_ReadWriteBarrier()`s.
+- CCCreature.cpp `__forceinline ReadPortraitFloat`, `CreatureProperties_GetFloat`, `ApplyModelGoreToNodes`:
+  plain `inline` stays out of line in ApplySavedPortraitSettings, ResetPooledCreature and SetModelGoreThreshold.
+  ReadPortraitFloat carries two `_ReadWriteBarrier()`s.
 
 Not explained:
 - CCCreature.cpp MergeAttackResults 0x0069F530, barrier in the `a == 1` arm: the exe gives that arm's miss its own
@@ -684,9 +684,8 @@ Helpers the exe expands:
 ## src/Save
 
 Helpers the exe expands:
-- SaveGame.cpp `static __forceinline StoryPropertyValue`, `IsStoredItem`, `WriteAbilityList`: as plain `inline` they stay
-  out of line (RecordStorySoFarLevelUp 0x00646740, ExportStorySoFar 0x00643F30); IsStoredItem written in place with a
-  flag gives 2819 bytes against 2821.
+- SaveGame.cpp `static __forceinline StoryPropertyValue`, `WriteAbilityList`: as plain `inline` they stay out of line
+  (RecordStorySoFarLevelUp 0x00646740, ExportStorySoFar 0x00643F30).
 - SaveLoadProxy.cpp `template <class T> static __forceinline ElementOrDefault`: `folders[i]` / `GetOrDefault(i)` swap
   the `lea` operands in RefreshHeroes 0x006CFB60 (4 bytes). As plain `inline` the AddHero uses (weight 2) are expanded
   but the trim loop's two uses at `allowed[j] = allowed[j].Trim()` (computed weight 4: `for i`, a three-operand `&&`,

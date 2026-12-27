@@ -9980,15 +9980,6 @@ void CCCreature::QueuePerceivedOfGroup(unsigned int group)
     }
 }
 
-static __forceinline bool CanTrack(CCCreature *other, CCParty::Survival *party)
-{
-    if (!other->trackable)
-        return false;
-    ECBase::ECDynArray<CCreatureAttribute *> *attributes = other->attributes.GetValueAddress();
-    int level = static_cast<int>((*attributes)[15]->total.Get());
-    return level <= party->survivalTotal || (other->stats.Get()->GetRacialType() == 7 && party->survivalFlags.hasTrack);
-}
-
 // FUNCTION: 0x006B8540
 void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsigned char *stealthed)
 {
@@ -10051,7 +10042,15 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
             visible = true;
             if (!(distance <= tracking.normalRangeSquared))
                 visible = false;
-            if (CanTrack(other, tracking.party))
+            bool canTrack = false;
+            if (other->trackable)
+            {
+                ECBase::ECDynArray<CCreatureAttribute *> *attributes = other->attributes.GetValueAddress();
+                int level = static_cast<int>((*attributes)[15]->total.Get());
+                canTrack = level <= tracking.party->survivalTotal ||
+                           (other->stats.Get()->GetRacialType() == 7 && tracking.party->survivalFlags.hasTrack);
+            }
+            if (canTrack)
                 tracked = true;
             else
                 tracked = false;
