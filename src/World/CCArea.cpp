@@ -344,18 +344,6 @@ void __cdecl AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *regis
 
 extern const unsigned char kObjectTypeTrigger;
 
-static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::Vector4f &fwd)
-{
-    // The forward vector goes in the storage reserved for the normalized side vector.
-    Vector3::Normalized(&fwd, &dir);
-    const Vector3f &(*const unitZ)() = &Vector3f::UnitZ; // called out of line here, as in CProjectileCollision
-    const Vector3f &up = unitZ();
-    dir.x = fwd.y * up.z - fwd.z * up.y;
-    dir.y = fwd.z * up.x - fwd.x * up.z;
-    dir.z = fwd.x * up.y - fwd.y * up.x;
-    return &dir;
-}
-
 template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
 typedef WStringMap<float> PresetWeights;
@@ -1452,7 +1440,14 @@ bool Combat::LineOfSight(CCObject *source, CCObject *target, unsigned int ignore
             {
                 dir.v = _mm_sub_ps(target->position.v, source->position.v);
                 Math::Vector4f n;
-                Vector3::Normalized(&n, MakeSideVector(dir, n));
+                // The forward vector goes in the storage reserved for the normalized side vector.
+                Math::Vector4f &forward = n;
+                Vector3::Normalized(&forward, &dir);
+                const Vector3f &up = Vector3f::UnitZ();
+                dir.x = forward.y * up.z - forward.z * up.y;
+                dir.y = forward.z * up.x - forward.x * up.z;
+                dir.z = forward.x * up.y - forward.y * up.x;
+                Vector3::Normalized(&n, &dir);
                 CCCombatData *data = creature->combatData;
                 float off = data->RangedSightOffset(&creature->equipment);
                 dir.x = n.x * off;
