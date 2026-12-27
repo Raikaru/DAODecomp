@@ -106,7 +106,6 @@ Shared header or class:
   AnimBase::AddTree, PHYLoader::ReadPHYRoot).
 
 Helpers the exe expands:
-- AnimModelLods.cpp `__forceinline ClearLodMap`: Reset 0x00A67FC0 changes as plain `inline`.
 - FacialAnimationPlayer.cpp `__forceinline MakeClosest`, `Slerp`, `BlendBonePoses`, `EvaluateBone`: ApplyPose
   0x0084F550 (registered NONMATCHING, 416 bytes); each one alone as plain `inline` leaves 1920 to 3054 bytes differing.
 - ModelAnimation.cpp `__forceinline SampledEvent::Read` / `Emit` (and the `EventLookup` placement new): SweepEvents

@@ -30,17 +30,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 typedef AnimModelLods::ModelMap ModelCollection;
 typedef ModelCollection::Tree LodModelMap;
 
-static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelMap &mapField)
-{
-    LodModelMap &models = mapField.entries;
-    const int count = models.size();
-    for (int i = 0; i < count; ++i)
-    {
-        self->Queue(models[i]);
-    }
-    models.clear();
-}
-
 // FUNCTION: 0x00A67920
 void AnimModelLods::DeleteAllLodSlots()
 {
@@ -295,8 +284,24 @@ void AnimModelLods::Reset()
 {
     DeleteAllLodSlots();
     ReleaseCurrentModel(false);
-    ClearLodMap(this, mapA);
-    ClearLodMap(this, mapB);
+    {
+        LodModelMap &models = mapA.entries;
+        const int count = models.size();
+        for (int i = 0; i < count; ++i)
+        {
+            Queue(models[i]);
+        }
+        models.clear();
+    }
+    {
+        LodModelMap &models = mapB.entries;
+        const int count = models.size();
+        for (int i = 0; i < count; ++i)
+        {
+            Queue(models[i]);
+        }
+        models.clear();
+    }
     for (int level = 0; level < 4; ++level)
     {
         lodNames[level].Clear(false);
