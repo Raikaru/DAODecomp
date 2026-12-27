@@ -4699,8 +4699,7 @@ void CCCreature::UpdateTerrainTilt()
     bodyTiltB = roll;
     if (!applyAtOnce)
     {
-        Quaternion q;
-        animBase->GetOrientation(&q);
+        Quaternion q = animBase->GetOrientation();
         float curPitch = Quaternion::Pitch(&q);
         float curRoll = Quaternion::Roll(q);
         float t = fabsf(pitch - curPitch);
@@ -4725,8 +4724,7 @@ void CCCreature::UpdateBodyTilt(float dt)
     else if (movementController.state == 0 && IsRootMotionClipHeld())
         rate = g_bodyTiltRateScaleRootMotion;
     float pitch, roll, yaw;
-    Quaternion q;
-    animBase->GetOrientation(&q);
+    Quaternion q = animBase->GetOrientation();
     yaw = Quaternion::Yaw(&q);
     pitch = Quaternion::Pitch(&q);
     roll = Quaternion::Roll(q);

@@ -53,7 +53,7 @@ class CProjectile : public CCObject
     void BeginCessation();                                               // 0x007E6B40
     void UpdateImpactTimer(float dt);                                    // 0x007E6C60
     void UpdateCessation(float dt);                                      // 0x007E6CB0
-    Quaternion *GetModelRotation(Quaternion *out);                       // 0x007E6D80
+    Quaternion GetModelRotation();                                       // 0x007E6D80
     GraphicsStructures::ObjectNode *GetCasterHoldNode();                 // 0x007E6DA0
     Math::Vector4f GetSourcePosition();                                  // 0x007E6EA0
     GraphicsStructures::ObjectNode *GetTargetHookNode();                 // 0x007E6F00

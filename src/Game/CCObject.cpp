@@ -1956,8 +1956,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         AnimBase *anim = GetAnimation();
         if (anim)
         {
-            Quaternion temp;
-            value = *anim->GetOrientation(&temp);
+            value = anim->GetOrientation();
         }
         else
         {
