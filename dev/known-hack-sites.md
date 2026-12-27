@@ -204,8 +204,6 @@ Not explained:
 - Cutscene.cpp `inline double TimeValue(const volatile float &)` in ActionMoveSpline::Update 0x007D32F0: the exe loads
   `tLocal` before `start` (`fld [ebp+0xc]; fadd [esi+4]`); `tLocal + start`, a `const float &` alias and a
   non-volatile TimeValue give the other x87 operand order (12 bytes).
-- Cutscene.cpp `_ReadBarrier()` in ActionJumpToPlace::Update 0x007DC720: removal changes at least one function; the
-  difference was not recorded.
 - Cutscene.cpp `_ReadBarrier()` in ActionJumpToCamera::ApplyLookAtPitch 0x007DE220: without it `actor` is reloaded
   before `stagePosition` is loaded (10 bytes).
 - Cutscene.cpp `_WriteBarrier()` in CutscenePlayer::ApplyHenchmanActions 0x007DF120: without it the entry offset is
