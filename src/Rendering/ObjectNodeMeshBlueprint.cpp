@@ -220,11 +220,9 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
         if (defaultHidden)
         {
             Graphics::IRenderableNode *render = node;
-            unsigned int old = node->flags;
-            _ReadWriteBarrier();
-            unsigned int value = old | 0x400;
-            render->flags = value;
-            if (value != old)
+            const unsigned int old = render->flags;
+            render->flags |= 0x400;
+            if (render->flags != old)
             {
                 render->SyncUmbraProperties(old);
             }

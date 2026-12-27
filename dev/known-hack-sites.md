@@ -301,12 +301,6 @@ Not explained:
   bytes without). `ItemProperty property(propertyId)`, `static_cast<int>`, `AddPerceived(other, status != 0)`: no.
 - CCCreature.cpp BuildFootDownSoundKey 0x006AAAA0, `(char *)this + footstepSoundMaterial`: 8 bytes (the material loads
   into ecx, not eax); `key[2] = footstepSoundMaterial` does not help.
-- CCCreatureStats.cpp UpdateQuickbarUsable 0x0071D4A0, two barriers around `bar.entries.size() - 1`: the exe forms the
-  active quickbar's address with its own `lea eax,[eax+ecx*4+0x14c]`, reads the size through it (`mov ecx,[eax+8]`),
-  loads the cursor and subtracts with `add ecx,-1`. Without the barriers the address folds into the size load, the
-  cursor is loaded first and the subtraction is `sub ecx,1` (61 bytes). The comparison in either order, no local,
-  `count - 1`, an inverted test, a `static inline` size helper taking the map by reference and the whole comparison as
-  one expression give the same.
 - Equipment.cpp Equipment::FindLocationFor 0x00797EC0, `volatile item`: without it the parameter is cached in ebp and
   the exe reloads it from its slot at the call (168 bytes against 169); `for` loop, dropping `!found` from the loop test
   and a `found` flag declared outside the `if (owner)` scope (kept, it removed the `goto done`) do not change it.
@@ -599,10 +593,8 @@ Not explained:
 - DDSResourceHelper.cpp CreateCompressedCubeTextureFromDDS 0x0084BD50, `volatile` reference parameter of CompressedSize:
   plain value, `const &` and `&` give 114 bytes; dropping the separate `initialHeight` local gives 98 (the exe keeps the
   height in `esi` with a copy in its stack slot, loaded after the device vtable).
-- ObjectNodeMeshBlueprint.cpp Instantiate 0x0057D010, `_ReadWriteBarrier` at the `defaultHidden` flags update: without it
-  14 bytes (the exe computes the adjusted `this` for the store before the OR). `IRenderableNode::SetRenderFlag` and a
-  `render->flags |= 0x400` form change the whole frame (1068 bytes against 1050). ApplyMorph 0x0057D940: removing either
-  barrier regresses the NONMATCHING difference (1267 / 1908 bytes).
+- ObjectNodeMeshBlueprint.cpp ApplyMorph 0x0057D940: removing either barrier regresses the NONMATCHING difference
+  (1267 / 1908 bytes).
 - MaterialPass.cpp BuildConstantRanges 0x00504F10 (hack match): with plain locals (no cursor struct, no volatile) and the
   type switch written as an inline helper `bool Classify(int type, bool &isFloat)` the whole control flow matches and the
   frame is 8 bytes smaller (0x3C against 0x44; 384 bytes differ). The exe keeps two float variables: `floatFlag` re-read
