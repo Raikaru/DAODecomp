@@ -1596,9 +1596,11 @@ void GameModeLoading::UpdateGameLoad()
             {
                 s->SetGameLoadStep(GameLoadRestoreParty);
             }
-            break;
         }
-        s->SetGameLoadStep(GameLoadIdle);
+        else
+        {
+            s->SetGameLoadStep(GameLoadIdle);
+        }
         break;
     }
     case GameLoadRestoreParty:

@@ -395,8 +395,8 @@ Not explained:
   `isInParty || action != -1`, `!isInParty && action == -1` and `else if (action != -1)` give 24 to 341 differing
   bytes.
 - GameModeLoading.cpp UpdateAreaListSwap 0x006C8800, `goto resetStep` (two) into a reset block placed between two
-  cases: the reset call written in each `else` branch gives 298 bytes of difference, the form that works in
-  UpdateGameLoad (see the last section) 65.
+  cases: the reset call written in each `else` branch gives 390 bytes of difference; with a `return` added in
+  the first branch, as in UpdateGameLoad (see the last section), 86.
 - GameModePartyPicker.cpp `FieldValue` (a memcpy copy of each compared field) in HandleMessage(Unselect...)
   0x00767100: written plainly (`entry.slot == message.slot && !entry.isLeader && entry.state == 1`, through a
   pointer, `== false`, operands swapped, an `int` local for either slot, `continue` form) the function is 294 bytes
@@ -1081,8 +1081,8 @@ and StartTheaterLookup 0x00430210 need it).
 
 ## Removed this way (for reference)
 
-- GameModeLoading::UpdateGameLoad 0x006C76F0: the first missing-tree branch resets the step and returns, the second
-  falls out of its `if` into the reset.
+- GameModeLoading::UpdateGameLoad 0x006C76F0 resets the step in each missing-tree branch, and the first returns after
+  it. With `break` in place of that `return` 73 bytes differ.
 - RawInputWin32's current and previous cursor positions each use a default-constructed `std::pair<int, int>` at +0x04
   and +0x0C. The constructor (0x0087F890) stores the vftable and both coordinate pairs before preparing the pending
   event; ReadMouse (0x0087FF40) and PlatformWin32::HoldCursor (0x00414630) read the coordinates directly. This removed
