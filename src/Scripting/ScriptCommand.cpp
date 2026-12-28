@@ -1205,11 +1205,6 @@ extern const bool kGameObjectArraySuccess;
 
 extern int g_timeBeforeDecay;
 
-static inline unsigned int ReadObjectId(const volatile int &id)
-{
-    return id;
-}
-
 static inline int SecondsToMilliseconds(float seconds)
 {
     return static_cast<int>(seconds * 1000.0);
@@ -8989,10 +8984,12 @@ int CVirtualMachineCommands::OPENINVENTORY(int, int argc)
 
     CCPlaceable *placeable = obj->AsPlaceable();
     if (placeable != 0)
-        placeable->cannotAddItems = (canAdd == 0);
+    {
+        const int cannotAdd = canAdd == 0;
+        placeable->cannotAddItems = cannotAdd;
+    }
 
-    Messages::Send(&GUI::ShowContainerGUIMessage(ReadObjectId(container), canAdd || false),
-                   g_clientExoApp->GetGUISystem());
+    Messages::Send(&GUI::ShowContainerGUIMessage(container, canAdd != 0), g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -11845,20 +11842,8 @@ int CVirtualMachineCommands::SETCAMERAZOOM(int, int)
     CameraControllerExplore *cam = g_clientExoApp->gameModeController->cameraController;
     if (cam != 0)
     {
-        if (v > 0.0f)
-        {
-            if (v < 1.0f)
-            {
-                cam->scriptZoomTarget = (volatile float &)v * 2.0 - 1.0;
-                return 0;
-            }
-            v = 1.0f;
-        }
-        else
-        {
-            v = 0.0f;
-        }
-        cam->scriptZoomTarget = (v + v) - 1.0;
+        v = min(max(v, 0.0f), 1.0f);
+        cam->scriptZoomTarget = v * 2.0 - 1.0;
     }
     return 0;
 }

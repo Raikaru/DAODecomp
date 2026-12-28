@@ -667,7 +667,9 @@ Helpers the exe expands:
   same or worse (53, 96).
 - File.cpp `GetStructListElement` 0x004DB2E0, the volatile alias of `child`: without it the stores are right but the
   type word is loaded into esi and the child into edx (8 bytes); the six orders of `SetStructListRef`'s parameters and
-  three direct member stores (117 bytes) do not change it.
+  three direct member stores (117 bytes) do not change it. `out` through a `BlockRef *const &` together with the child
+  through a `Block **const &` matches, but both aliases only steer registers (8 bytes without either), so the volatile
+  stays.
 - File.cpp `Block::SetChild` 0x004DC530 and the end of `ConvertValue` 0x004DCF00, the `_ReadWriteBarrier`: without it the
   erase path ends in a jump over the insert path (332 bytes against 336; 1065 against 1045). The straight
   `if (found.valid) {...} else if (child) insert` shape moves the registers of the iterator and the child as well
@@ -709,23 +711,10 @@ Helpers the exe expands:
   6392 / 4952 / 5864 bytes against the matching 6412).
 
 Not explained:
-- ScriptCommand.cpp `ReadObjectId(const volatile int &)` and `canAdd || false` in OPENINVENTORY 0x0065FA40: without them
-  the container id is loaded before the `setne` and the bool goes to dl instead of al (`mov ecx,[esp+0xc]; setne al;
-  push eax; push ecx` in the exe); a named message local is 336 bytes.
-  `canAdd != 0`, `canAdd ? true : false`, `!!canAdd`, `(bool)canAdd` and `static_cast<unsigned>(container)` without the
-  helper all give the container in eax and the bool in dl (17 bytes).
 - ScriptCommand.cpp `EffectObjectId`'s single use in DescribeGameDefinedStructure 0x00666F10 written as `(*array)[i]`
   (the same inline element access): 6420 bytes against 6412, the frame is 4 bytes smaller than the exe's.
 - ScriptCommand.cpp GetWeaponCombatStat 0x0066A3B0, the `goto check` / `goto end` exits written as returns: 499 bytes
   against 456 (the push tails are no longer shared).
-- ScriptCommand.cpp `(volatile float &)v` in SETCAMERAZOOM 0x00666790: 123 bytes against 124. The exe pops v after the
-  range tests (`fstp st(0)`) and reloads it (`fld [esp]`) in the in-range path; the clamp-then-compute forms tried
-  (`if (v <= 0) ... else if (v >= 1)`, `!(v > 0)`, nested `!(v < 1)`, a conditional expression, a by-value clamp
-  helper) lay the paths out differently (104 to 150 bytes).
-  Also tried without the volatile: `if (v <= 0) v = 0; if (v >= 1) v = 1;`, `!(v > 0)` / `!(v < 1)` as else-if, sequential
-  and conditional-expression clamps (124 bytes, the in-range path is placed after the clamped path, 42 bytes differ), and
-  the original shape with `v * 2.0` or `(v + v)` in the in-range store (123 bytes, the in-range path keeps v in the
-  x87 stack instead of reloading it).
 - ScriptVariableTable.cpp `const Gff4::BlockRef *__restrict source` in WriteToSave 0x00705A70: without it the three
   words are stored as they are loaded (39 bytes differ); the exe loads all three first, as for a by-value BlockRef
   return. `GenericBlockRef::ResolveStruct` is declared returning `BlockRef *` and is called from seven other units.
@@ -1081,6 +1070,11 @@ and StartTheaterLookup 0x00430210 need it).
 
 ## Removed this way (for reference)
 
+- CVirtualMachineCommands::OPENINVENTORY 0x0065FA40 names `canAdd == 0` as an `int` before the placeable's store and passes
+  `container` and `canAdd != 0` as they are. The later register choice then follows the exe. Stored directly, or as
+  `!canAdd`, it leaves 17 bytes.
+- CVirtualMachineCommands::SETCAMERAZOOM 0x00666790 clamps with `v = min(max(v, 0.0f), 1.0f)` and computes the target
+  once. The macros give both the pop and the reload in the in-range path.
 - RawInputWin32's current and previous cursor positions each use a default-constructed `std::pair<int, int>` at +0x04
   and +0x0C. The constructor (0x0087F890) stores the vftable and both coordinate pairs before preparing the pending
   event; ReadMouse (0x0087FF40) and PlatformWin32::HoldCursor (0x00414630) read the coordinates directly. This removed
