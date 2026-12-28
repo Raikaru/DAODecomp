@@ -314,9 +314,6 @@ Not explained:
 - ItemLocation.cpp ItemLocation::Remove 0x007619E0, `volatile limitStorage`: the exe keeps the limit in its frame slot
   and the count in ebx. Plain `limit` local, `count` declared first, a conditional expression and `min(count, limit)`
   all put the limit in ebx (3 to 9 bytes).
-- SlotItemLocation.cpp GetItemAtLocation 0x007F5170, `_ReadBarrier`: the exe loads the size first and compares the slot
-  from memory (`cmp [eax],edx`). `count > location.slot` loads the size first but compares the other way round; a
-  size local with `<`, with an early return, through `GetItemCount()` and a one-expression form give 34 to 43 bytes.
 - AtmosphereSky.cpp Recompute 0x0055BFA0, `volatile layout`: the exe loads the parameter into edi before the `dirty`
   branch. A single assignment before the branch and a guard `if (!dirty && ...) return;` both sink the load.
 - CProjectile.cpp UpdateFlying 0x007E9170, `RemainingDistance`: written out in the `&&` expression with a local or with
@@ -677,9 +674,6 @@ Helpers the exe expands:
   ShiftRange written into ShiftData (guards: pos, end >= 0, end < size, `if (children)`, weight 1/16) with the
   plain `inline` Begin: 553 bytes against 567, Begin still expanded; so the exe's weight at that call is below 1/16, or
   Begin's threshold is above it; no further guard exists in the exe's body to account for it.
-- RIMTree.cpp `HasNoChildren` 0x00A58D40, the `_ReadWriteBarrier`: the exe loads the size into ecx, zeroes eax, tests and
-  `sete al` (11 bytes); `size() == 0`, `empty()`, `!n`, `n ? false : true`, an `int` local and a `bool` local all give
-  `cmp [ecx+0x24], 0; sete al` (8 or 9 bytes).
 
 ## src/Save
 
@@ -1081,6 +1075,10 @@ and StartTheaterLookup 0x00430210 need it).
 
 ## Removed this way (for reference)
 
+- RIMTree::HasNoChildren 0x00A58D40 and SlotItemLocation::GetItemAtLocation 0x007F5170 bind the map's `size()` to a
+  `const unsigned &`. The size is then loaded into a register before the test or compare, as in the exe, with no compiler
+  barrier. With a by-value local they are 9 bytes against 11 and 34 against 33. `size() == 0`, `empty()`, `!n` and a
+  `bool` local (HasNoChildren), and an early return or `GetItemCount()` (GetItemAtLocation), do not match either.
 - RawInputWin32's current and previous cursor positions each use a default-constructed `std::pair<int, int>` at +0x04
   and +0x0C. The constructor (0x0087F890) stores the vftable and both coordinate pairs before preparing the pending
   event; ReadMouse (0x0087FF40) and PlatformWin32::HoldCursor (0x00414630) read the coordinates directly. This removed

@@ -163,9 +163,9 @@ bool RIMTree::UpdateUnload()
 // FUNCTION: 0x00A58D40
 bool RIMTree::HasNoChildren() const
 {
-    unsigned n = children.map.size();
-    _ReadWriteBarrier();
-    return n == 0;
+    // The reference is needed for the match: with a by-value count VC8 tests the member in memory.
+    const unsigned &count = children.map.size();
+    return count == 0;
 }
 
 // FUNCTION: 0x00A58D50

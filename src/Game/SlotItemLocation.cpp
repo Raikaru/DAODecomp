@@ -6,7 +6,6 @@
 #include "CCItem.h"
 #include "Math/Vector3.h"
 #include "SlotItemIteratorImpl.h"
-#include "dao_vc8_intrin.h"
 #include "Game/ScriptConstants.h"
 
 typedef Map<unsigned int, CCItem *> SlotMap;
@@ -106,9 +105,8 @@ CCItem *SlotItemLocation::GetItemAtLocation(const ItemLocationKey &location)
 {
     const unsigned int &slot = location.slot;
     SlotMap &map = slots;
-    const unsigned int count = map.entries.size();
-    // Read the map size before reading the requested slot.
-    _ReadBarrier();
+    // The reference is needed for the match: it loads the size before the slot is compared.
+    const unsigned int &count = map.entries.size();
     return slot < count ? map.FindValue(slot) : 0;
 }
 
