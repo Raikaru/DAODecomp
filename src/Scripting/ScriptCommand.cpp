@@ -8985,7 +8985,7 @@ int CVirtualMachineCommands::OPENINVENTORY(int, int argc)
     CCPlaceable *placeable = obj->AsPlaceable();
     if (placeable != 0)
     {
-        const int &cannotAdd = canAdd == 0;
+        const int cannotAdd = canAdd == 0;
         placeable->cannotAddItems = cannotAdd;
     }
 

@@ -850,7 +850,7 @@ esi/edi), Attribute<unsigned,ObjectIDMemberLookup>::AddMember / RemoveMember 0x0
 argument is loaded before the `lea ecx,[eax+0x34]`; SmartObject/IAttribute pointers and references tried),
 SQProgramBuilderXML2::ParseSort 0x00473420 (38: `wcstok(text, ...)` with text known null pushes another zero
 register, as in ParseForce's NONMATCHING), Grid::Grid 0x00A48F00 (78: an aligned temporary whose w is stored and
-reloaded for six zero stores), SETCAMERAZOOM 0x00666790 (37..73 for clamps and ternaries), ReadLightmapAtlases
+reloaded for six zero stores), ReadLightmapAtlases
 0x00A29690 (59: the count lives in memory; overlays), Morph::NodeInfo::Release 0x00569500 (15), MapAbstraction-
 SearchEnvironment::Cost 0x00A457E0 (2, dead-slot tie), UnprojectScreenPoint 0x00A262D0 (4, slot tie),
 PrepareIndexedPrimitive 0x00A26A70 (2, `imul` order), FillLeafMeshVertices 0x0052C8E0 (tangent frame addressing), and the x87 operand-order

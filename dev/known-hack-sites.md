@@ -667,7 +667,9 @@ Helpers the exe expands:
   same or worse (53, 96).
 - File.cpp `GetStructListElement` 0x004DB2E0, the volatile alias of `child`: without it the stores are right but the
   type word is loaded into esi and the child into edx (8 bytes); the six orders of `SetStructListRef`'s parameters and
-  three direct member stores (117 bytes) do not change it.
+  three direct member stores (117 bytes) do not change it. `out` through a `BlockRef *const &` together with the child
+  through a `Block **const &` matches, but both aliases only steer registers (8 bytes without either), so the volatile
+  stays.
 - File.cpp `Block::SetChild` 0x004DC530 and the end of `ConvertValue` 0x004DCF00, the `_ReadWriteBarrier`: without it the
   erase path ends in a jump over the insert path (332 bytes against 336; 1065 against 1045). The straight
   `if (found.valid) {...} else if (child) insert` shape moves the registers of the iterator and the child as well
@@ -1068,8 +1070,9 @@ and StartTheaterLookup 0x00430210 need it).
 
 ## Removed this way (for reference)
 
-- CVirtualMachineCommands::OPENINVENTORY 0x0065FA40 binds `canAdd == 0` to a `const int &` before the placeable's store and
-  passes `container` and `canAdd != 0` as they are. The later register choice then follows the exe.
+- CVirtualMachineCommands::OPENINVENTORY 0x0065FA40 names `canAdd == 0` as an `int` before the placeable's store and passes
+  `container` and `canAdd != 0` as they are. The later register choice then follows the exe. Stored directly, or as
+  `!canAdd`, it leaves 17 bytes.
 - CVirtualMachineCommands::SETCAMERAZOOM 0x00666790 clamps with `v = min(max(v, 0.0f), 1.0f)` and computes the target
   once. The macros give both the pop and the reload in the in-range path.
 - RawInputWin32's current and previous cursor positions each use a default-constructed `std::pair<int, int>` at +0x04
