@@ -708,14 +708,13 @@ void EclipseGame::DispatchInput()
 // FUNCTION: 0x004025C0
 void EclipseGame::FrameStep()
 {
-    static float s_smoothedFps;
+    static volatile float s_smoothedFps;
     frameTimer->Update(captureFrameRate);
     frameDeltaSeconds = frameTimer->GetDeltaSeconds();
     Animation::AnimationManager::Get()->Update(frameTimer->GetTotalSeconds());
     if (!(frameDeltaSeconds > 0.0f))
         return;
-    const double previousFps = s_smoothedFps;
-    float fps = previousFps;
+    float fps = s_smoothedFps;
     fps = fps + frameDeltaSeconds * (1.0f / frameDeltaSeconds - fps);
     if (0.0 > fps)
     {

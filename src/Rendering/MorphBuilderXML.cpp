@@ -132,16 +132,12 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInst
 namespace Gff4
 {
 // FUNCTION: 0x00587F00
-float *CopyFloatVector3(float *dst, const char *base, int offset)
+float *CopyFloatVector3(float *__restrict dst, const char *base, int offset)
 {
     const float *values = reinterpret_cast<const float *>(base + offset);
-    float *component = dst;
-    float &x = *component++;
-    float &y = *component++;
-    float &z = *component;
-    x = values[0];
-    y = values[1];
-    z = values[2];
+    dst[0] = values[0];
+    dst[1] = values[1];
+    dst[2] = values[2];
     return dst;
 }
 } // namespace Gff4

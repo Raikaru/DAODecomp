@@ -10,13 +10,6 @@
 namespace
 {
 
-inline int MaxInt(int a, int b)
-{
-    if (a > b)
-        return a;
-    return b;
-}
-
 inline int WaypointCount(const Pathfinding::Path *path)
 {
     return path->waypoints.InlineSize();
@@ -980,7 +973,7 @@ int Pathfinding::Pathfinder::Step(const Math::VectorXYZ4f &start, const Math::Ve
     ++search->stepCount;
 
     const int nextIndex = (*holder)->nextIndex;
-    search->smoothingStartIndex = MaxInt(search->smoothingStartIndex, nextIndex);
+    search->smoothingStartIndex = search->smoothingStartIndex > nextIndex ? search->smoothingStartIndex : nextIndex;
 
     if (IsSmoothingDone(search, holder))
         return 1;

@@ -298,7 +298,11 @@ void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
                 float value = 0.0f;
                 int property = 0;
                 bool meets = true;
-                bool *const &isMet = &meets;
+                // Reconstruction workaround, not recovered source: never runs and emits no code. The
+                // original keeps meets in memory with its `true` stored before GetRequirement; taking
+                // its address in dead code (likely a compiled-out debug macro) does the same in VC8.
+                if (false)
+                    ss.stream >> meets;
                 item->GetRequirement(i, &property, &value, creature);
                 if (property != 0)
                 {
@@ -321,7 +325,7 @@ void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
                             desc.append(L" " + *LocString(strref).GetText());
                         }
                     }
-                    result.append(ECBase::ECString(static_cast<long>(*isMet), 0) + L";" + desc + L";");
+                    result.append(ECBase::ECString(static_cast<long>(meets), 0) + L";" + desc + L";");
                 }
             }
         }
