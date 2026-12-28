@@ -357,8 +357,8 @@ differs by 51 bytes as `static`, so it is external), `g_treeColorLevelTint` (Spe
 0x00530DB0: same bytes both ways, its `volatile` is needed either way), `g_mmhExtension` (PHYLoader::ReadPHYRoot
 0x0058BB90 differs as a `static`; the static's own initializer changes the frame, so this is not evidence) and
 `g_particleStandardVertexPool` (ObjectNodeEmitterSpriteLinked's two NONMATCHING `Fill`s stay 1,243 bytes off).
-`g_defaultLightSlot` (LightList::ChooseFor's HACK) has its address taken in its unit, so `static` cannot change its
-aliasing.
+`g_defaultLightSlot` (LightList::ChooseFor, a HACK when this was measured) has its address taken in its unit, so
+`static` cannot change its aliasing.
 
 ## 9. The EA build's link order (tools/tu_bounds.py --ea)
 

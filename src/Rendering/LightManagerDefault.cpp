@@ -656,7 +656,7 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
     const unsigned wanted = chosenCount < capacity ? chosenCount : capacity;
     const unsigned slotCount = group->slots.InlineSize();
     unsigned slots = slotCount;
-    for (unsigned i = 0; i < slots; ++i)
+    for (unsigned i = 0; i < slotCount; ++i)
     {
         (*group)[i]->chosen = false;
     }
