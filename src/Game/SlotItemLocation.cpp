@@ -105,6 +105,7 @@ CCItem *SlotItemLocation::GetItemAtLocation(const ItemLocationKey &location)
 {
     const unsigned int &slot = location.slot;
     SlotMap &map = slots;
+    // The reference is needed for the match: it loads the size before the slot is compared.
     const unsigned int &count = map.entries.size();
     return slot < count ? map.FindValue(slot) : 0;
 }

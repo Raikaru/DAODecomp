@@ -1077,7 +1077,8 @@ and StartTheaterLookup 0x00430210 need it).
 
 - RIMTree::HasNoChildren 0x00A58D40 and SlotItemLocation::GetItemAtLocation 0x007F5170 bind the map's `size()` to a
   `const unsigned &`. The size is then loaded into a register before the test or compare, as in the exe, with no compiler
-  barrier. With a by-value local they are 9 bytes against 11 and 34 against 33.
+  barrier. With a by-value local they are 9 bytes against 11 and 34 against 33. `size() == 0`, `empty()`, `!n` and a
+  `bool` local (HasNoChildren), and an early return or `GetItemCount()` (GetItemAtLocation), do not match either.
 - RawInputWin32's current and previous cursor positions each use a default-constructed `std::pair<int, int>` at +0x04
   and +0x0C. The constructor (0x0087F890) stores the vftable and both coordinate pairs before preparing the pending
   event; ReadMouse (0x0087FF40) and PlatformWin32::HoldCursor (0x00414630) read the coordinates directly. This removed
