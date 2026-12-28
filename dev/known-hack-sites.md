@@ -68,9 +68,6 @@ Not explained:
   waypoint into xmm0 (`subps xmm0, xmm1`); without the barrier VC8 loads the waypoint first (`subps xmm1, xmm0`) for
   `heading = position->v; waypoint = waypoint - heading`, `waypoint - position->v`, `position->v` first, a `Vec` copy
   (1075 bytes) and `_mm_load_ps` (1032 bytes).
-- Pathfinder.cpp Pathfinder::Step 0x00A4E1B0, `volatile int &flag`: the exe stores the flag over the dead `holder`
-  argument slot (`mov [esp+0x24], eax`) and `push ebp` only after the first return; a plain local keeps it in ebp
-  (480 bytes against 495).
 - Pathfinder.cpp `ShouldCollapseTail` 0x00A4BA70, `IsObtuseTurn(Vector3 *...)` 0x00A4BB00, `CanCornerPass` 0x00A4C580:
   declared `bool` they set `al` only (`xor al, al`; 3 bytes shorter); the exe returns in eax, so they stay `int` and
   the callers test the low byte.
@@ -152,6 +149,8 @@ Not explained:
   by value (any parameter order) or by `const float &` spills the `1 / delta` argument instead (20 bytes).
   Locals `previous` / `instant` / `fps` in any order, or a helper taking the smoothed value by reference, load the static
   after the division (194 bytes, the static's load and its stack copy differ) or give 192 bytes.
+  As a class static (`EclipseGame::s_smoothedFps`, the name dev/function-local-statics-request.tsv asks for) the plain
+  read gives 0 bytes of difference; only the address library's name disagrees. The volatile goes with that rename.
 
 ## src/Audio
 
@@ -208,9 +207,6 @@ Not explained:
   difference was not recorded.
 - Cutscene.cpp `_ReadBarrier()` in ActionJumpToCamera::ApplyLookAtPitch 0x007DE220: without it `actor` is reloaded
   before `stagePosition` is loaded (10 bytes).
-- Cutscene.cpp `_WriteBarrier()` in CutscenePlayer::ApplyHenchmanActions 0x007DF120: without it the entry offset is
-  loaded before the image pair (15 bytes). GenericRef filled member by member in four orders, an aggregate
-  initializer and an entry reference: 23 to 244 bytes.
 - Cutscene.cpp `ParameterValue *__restrict parameter` in ActionFrameBufferEffect::ActionFrameBufferEffect 0x007DBB60:
   the exe stores `v[channel]` after the `push eax` of the curve read's argument; without the qualifier the store comes
   first (5 bytes). A `ParameterValue &` gives the same 5 bytes; `zero = 0` before the value store: 18.
@@ -280,12 +276,10 @@ Not explained:
   bytes as the three member stores; `tp = Math::Vector4f(...)` for the ring centre calls `operator=` (325).
 - CCCreature.cpp UpdateMapIconPosition 0x006A9480, barrier before `return &position.x`: 8 bytes (`lea` before
   `fstp st(0)`); an early return for `dt < 0`: 288 bytes.
-- CCCreature.cpp LeaveCombat 0x006ABBF0, barrier after the flag read: the exe loads the template flag into al and
-  tests it there (`mov al,[ecx+0xa]; test al,al`) with the combat data still in ecx for `WeaponsDrawn()`. A member
-  test, a named byte and a `static inline` accessor taking the combat data all give `cmp byte ptr [ecx+0xa],0` (365).
-- CCCreature.cpp RefreshMeleeRing 0x006AC510, `static_cast<MeleeRing *volatile &>(ring)`, `FixedArray<Place *>
-  *__restrict placesPtr` and `StoreCornerAndGetPlace` (`static inline`): 8 bytes (the bounds `cmp` moves after the
-  corner copy). Store before indexing, `places[i]` reference first, conditional reference: 13 to 27 bytes.
+- CCCreature.cpp RefreshMeleeRing 0x006AC510, `FixedArray<Place *> *__restrict placesPtr` and `StoreCornerAndGetPlace`
+  (`static inline`): 23 bytes (the bounds `cmp` moves after the corner copy). Store before indexing, `places[i]`
+  reference first, conditional reference: 13 to 27 bytes. The `const bool &` for the `CircleClear` result is needed too
+  (1030 bytes with a by-value `bool`).
 - CCCreature.cpp OnGroupChanged 0x006B8250, barrier after the `isHostile.Set` loop head: 47 bytes (without it
   `this` takes edi and the cached `groupHostility` ebx, the exe has ebx and edi).
 - CCCreature.cpp FindPerceptionNewcomers 0x006B8540, volatile read of `other->position.x`, `volatile
@@ -296,9 +290,8 @@ Not explained:
 - CCCreature.cpp CanLevelUp 0x006ACBC0, `__restrict` table and the `LevelUpScratch` struct: 264 bytes.
 - CCCreature.cpp ApplyRootMotion 0x006A3150, `RootMotionModelPose` / `RootMotionVectors` structs (frame slot order):
   separate pose locals 20 bytes; all five as locals 28 bytes.
-- CCCreature.cpp ForScript_RemoveItemProperty 0x006B3540 (`self = (CCItem *)propertyId`) and TriggerPerception
-  0x006B32A0 (placement `bool` in `targetId`): the exe keeps the temporary in the dead parameter's slot (159 / 37
-  bytes without). `ItemProperty property(propertyId)`, `static_cast<int>`, `AddPerceived(other, status != 0)`: no.
+- CCCreature.cpp TriggerPerception 0x006B32A0 (placement `bool` in `targetId`): the exe keeps the temporary in the dead
+  parameter's slot (37 bytes without). `AddPerceived(other, status != 0)`: no.
 - CCCreature.cpp BuildFootDownSoundKey 0x006AAAA0, `(char *)this + footstepSoundMaterial`: 8 bytes (the material loads
   into ecx, not eax); `key[2] = footstepSoundMaterial` does not help.
 - CCCreatureStats.cpp UpdateQuickbarUsable 0x0071D4A0, two barriers around `bar.entries.size() - 1`: the exe forms the
@@ -1081,6 +1074,23 @@ and StartTheaterLookup 0x00430210 need it).
 
 ## Removed this way (for reference)
 
+- CCCreature::RefreshMeleeRing 0x006AC510 binds the `CircleClear` result to a `const bool &` before testing it. The ring
+  pointer then needs no volatile read (the `__restrict` pointer stays, see above).
+- CCCreature::ForScript_RemoveItemProperty 0x006B3540 names the item's property list as a `const ECDynArray<...> &` before
+  copying it. The array temporary then has the exe's slot, and `ItemProperty property(propertyId)` needs no write to the
+  dead `self` parameter.
+- Pathfinding::Pathfinder::Step 0x00A4E1B0 raises the smoothing start with a conditional expression. The registers it
+  takes push the smoothing flag out to the dead `holder` argument slot, where the exe keeps it, so the flag is a plain
+  `const int`. Written as an `if` it keeps the flag in ebp (480 bytes against 495).
+- CCCreature::ApplyRootMotion 0x006A3150 passes the two step angles to `StepToGoal` as temporaries, and
+  FxAnimGroupNode::CopyConstruct 0x00A0A1A0 copy-constructs the whole node. Neither calls a constructor on a member.
+- CutscenePlayer::ApplyHenchmanActions 0x007DF120 names the entry's offset by reference and builds the `GenericRef` and
+  its reader in their own block. Without the block the offset is loaded before the image pair (15 bytes); with the block
+  and a by-value offset 167 bytes differ.
+- CCCreature::LeaveCombat 0x006ABBF0 tests `ForScript_IsHumanoid()` directly, as EnterCombat does, names the command
+  type and binds the first `IsAnimationActive` result to a `const unsigned char &`. The template flag is then loaded
+  into al without a barrier. With `humanoid` as a local the function is 463 bytes against 464; without the reference
+  esi and edi are exchanged (61 bytes).
 - RawInputWin32's current and previous cursor positions each use a default-constructed `std::pair<int, int>` at +0x04
   and +0x0C. The constructor (0x0087F890) stores the vftable and both coordinate pairs before preparing the pending
   event; ReadMouse (0x0087FF40) and PlatformWin32::HoldCursor (0x00414630) read the coordinates directly. This removed

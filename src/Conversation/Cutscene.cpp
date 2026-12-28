@@ -6085,16 +6085,17 @@ void CutscenePlayer::ApplyHenchmanActions()
         for (unsigned int i = 0; i < henchmanActions.Count(); ++i)
         {
             Gff4::ImageView image(henchmanActions.image, henchmanActions.imageSize);
-            _WriteBarrier();
-            unsigned int offset = henchmanActions.Entries()[i].offset;
-            Gff4::GenericRef ref;
-            ref.image = image.data;
-            ref.typeIndex = henchmanActions.Entries()[i].type;
-            ref.imageSize = image.size;
-            ref.offset = offset;
-            Gff4::StructReader reader = ref.GetStructReader();
-            if (reader.dataPtr)
-                henchmanActor->AddAction(&reader);
+            const unsigned int &offset = henchmanActions.Entries()[i].offset;
+            {
+                Gff4::GenericRef ref;
+                ref.image = image.data;
+                ref.typeIndex = henchmanActions.Entries()[i].type;
+                ref.imageSize = image.size;
+                ref.offset = offset;
+                Gff4::StructReader reader = ref.GetStructReader();
+                if (reader.dataPtr)
+                    henchmanActor->AddAction(&reader);
+            }
         }
         for (unsigned int j = 0; j < actors.size(); ++j)
         {
